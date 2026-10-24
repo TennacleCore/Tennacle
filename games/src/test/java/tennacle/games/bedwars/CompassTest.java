@@ -188,6 +188,51 @@ class CompassTest extends HeadlessServerTest {
         }
     }
 
+    @Test
+    void theTrackerSwitchesToTheNearer() {
+        Game game = launch("bedwars-doubles");
+        FakePlayer fa = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "NearA");
+        FakePlayer fb = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "NearB");
+        FakePlayer fc = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "NearC");
+        try {
+            for (FakePlayer f : List.of(fa, fb, fc)) f.player.setInstance(game.instance(), ROOM).join();
+            assertTrue(Matches.enter(game, List.of(fa.player, fb.player)));
+            assertTrue(Matches.enter(game, List.of(fc.player)));
+            await("all seated", () -> Game.of(fa.player) == game && Game.of(fb.player) == game && Game.of(fc.player) == game);
+            BedWarsRoundTest.live(game);
+            Player a = fa.player, b = fb.player, c = fc.player;
+            String theirs = Match.teamOf(game, a);
+            assertEquals(theirs, Match.teamOf(game, b), "a and b are one side");
+            game.state().set(Scope.slot(game.roster().slotOf(c).index()), Compass.TRACKING, theirs);
+            game.module(Compass.class).aim(c);
+
+            c.teleport(new Pos(0.5, 65, 0.5)).join();
+            a.teleport(new Pos(4.5, 65, 0.5)).join();
+            b.teleport(new Pos(12.5, 65, 0.5)).join();
+            settle(game);
+            assertEquals(a.getPosition(), Lineup.aimOf(c).get(), "a is nearer");
+            assertTrue(lastBar(fc).startsWith("Tracking: " + a.getUsername()), lastBar(fc));
+
+            b.teleport(new Pos(0.5, 65, 2.5)).join();
+            settle(game);
+            assertEquals(b.getPosition(), Lineup.aimOf(c).get(), "b came closer");
+            assertTrue(lastBar(fc).startsWith("Tracking: " + b.getUsername()), lastBar(fc));
+        } finally {
+            end(game, fa, fb, fc);
+        }
+    }
+
+    private static void settle(Game game) {
+        long until = game.tick() + 10;
+        BedWarsRoundTest.tickUntil(game, "the readout", () -> game.tick() >= until);
+    }
+
+    private static String lastBar(FakePlayer p) {
+        List<String> bar = p.sent(ActionBarPacket.class).stream()
+                .map(m -> PlainTextComponentSerializer.plainText().serialize(m.text())).toList();
+        return bar.isEmpty() ? "" : bar.getLast();
+    }
+
     private static Game launch(String mode) {
         Mode type = Matches.mode(mode);
         Game game = BedWarsRoundTest.byArrival(Matches.launch(type, Matches.platformFor(null), BedWarsRoundTest.fixture()));
