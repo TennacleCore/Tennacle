@@ -75,6 +75,7 @@ public final class Generators implements GameModule, Building.Reserves {
         private long period;
         private long due = -1;
         private boolean dropped;
+        private @Nullable String base;
 
         private Generator(int index, Point at, ItemStack stack, long period, Pool pool) {
             this.index = index;
@@ -82,6 +83,16 @@ public final class Generators implements GameModule, Building.Reserves {
             this.stack = stack;
             this.period = period;
             this.pool = pool;
+        }
+
+        /** The side whose base it stands in, or null for a shared one. */
+        public @Nullable String base() {
+            return base;
+        }
+
+        public @NotNull Generator base(@Nullable String team) {
+            this.base = team;
+            return this;
         }
 
         /** Ticks between drops from the next one; {@link #restart} applies it now. */

@@ -15,8 +15,6 @@ import net.minestom.server.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import tennacle.games.Match;
-import tennacle.games.Timeline;
-import tennacle.games.beds.Beds;
 
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -43,8 +41,6 @@ public final class ItemGates implements GameModule {
     // one line a press: a 1.8 right click sends two packets
     private static final long QUIET_TICKS = 4;
 
-    private static final Codec<Unlock> CODEC = Codec.STRING.transform(Unlock::parse, Unlock::toString);
-
     public static final StateKey<FireballProof> FIREBALL_PROOF = StateKey.of("drops.fireball-proof",
             Codec.STRING.transform(FireballProof::parse, FireballProof::toString), FireballProof.NONE);
 
@@ -53,10 +49,10 @@ public final class ItemGates implements GameModule {
     private final Copy copy;
     private final Map<UUID, Long> told = new ConcurrentHashMap<>();
     private Game game;
-    private int broken;
+    private Unlocks unlocks;
 
     private ItemGates(Collection<String> ids, Function<ItemStack, @Nullable String> idOf, Copy copy) {
-        for (String id : ids) keys.put(id, StateKey.of("items." + id, CODEC, Unlock.ALLOWED));
+        for (String id : ids) keys.put(id, StateKey.of("items." + id, Unlock.CODEC, Unlock.ALLOWED));
         this.idOf = idOf;
         this.copy = copy;
     }
@@ -81,8 +77,7 @@ public final class ItemGates implements GameModule {
     @Override
     public void install(@NotNull Game game) {
         this.game = game;
-        Beds beds = game.module(Beds.class);
-        if (beds != null) beds.onFall(team -> broken++);
+        unlocks = Unlocks.of(game);
         game.on(ConsumeEvent.class, ConsumeEvent::user, e -> {
             if (refuse(e.user(), e.item())) e.setCancelled(true);
         });
@@ -95,7 +90,8 @@ public final class ItemGates implements GameModule {
             FireballProof proof = game.rules().resolve(Scope.GAME, FIREBALL_PROOF);
             if (proof.materials().isEmpty()) return;
             Player thrower = fireball.getShooter() instanceof Player p ? p : null;
-            for (Unlock.Condition end : proof.until()) if (met(thrower, end)) return;
+            String side = thrower != null ? Match.teamOf(game, thrower) : null;
+            for (Unlock.Condition end : proof.until()) if (unlocks.met(end, side)) return;
             for (ExplosionEvent.Target target : e.targets()) {
                 if (target.entity() instanceof ItemEntity drop && proof.materials().contains(drop.getItemStack().material())) {
                     target.setDamage(0f);
@@ -131,41 +127,17 @@ public final class ItemGates implements GameModule {
         Long last = told.get(player.getUuid());
         if (last == null || now - last > QUIET_TICKS) {
             told.put(player.getUuid(), now);
-            copy.refused(game, player, item, unlock.describe(this::label));
+            copy.refused(game, player, item, unlocks.describe(unlock));
         }
         return true;
     }
 
     /** {@code id}'s unlock as a player reads it ("after a bed breaks"), null when it is open or disabled. */
     public @Nullable String when(@NotNull Player player, @NotNull String id) {
-        return unlock(player, id).describe(this::label);
+        return unlocks.describe(unlock(player, id));
     }
 
     private boolean usable(Player player, Unlock unlock) {
-        if (unlock.disabled()) return false;
-        if (unlock.anyOf().isEmpty()) return true;
-        for (Unlock.Condition condition : unlock.anyOf()) if (met(player, condition)) return true;
-        return false;
-    }
-
-    private boolean met(@Nullable Player player, Unlock.Condition condition) {
-        return switch (condition) {
-            case Unlock.Condition.Beds beds -> beds.count() == Unlock.Condition.Beds.ALL ? Beds.standing(game).isEmpty()
-                    : broken >= beds.count();
-            case Unlock.Condition.OwnBed ignored -> {
-                String team = player != null ? Match.teamOf(game, player) : null;
-                yield team != null && !Beds.stands(game, team);
-            }
-            case Unlock.Condition.Event event -> {
-                Timeline timeline = game.module(Timeline.class);
-                yield timeline != null && timeline.fired(event.id());
-            }
-        };
-    }
-
-    private String label(String event) {
-        Timeline timeline = game.module(Timeline.class);
-        String label = timeline != null ? timeline.label(event) : null;
-        return label != null ? label : event;
+        return unlocks.met(unlock, Match.teamOf(game, player));
     }
 }

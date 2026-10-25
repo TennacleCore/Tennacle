@@ -1,5 +1,6 @@
 package tennacle.games.items;
 
+import net.minestom.server.codec.Codec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -16,6 +17,7 @@ public record Unlock(boolean disabled, @NotNull List<Condition> anyOf) {
 
     public static final Unlock ALLOWED = new Unlock(false, List.of());
     public static final Unlock DISABLED = new Unlock(true, List.of());
+    public static final Codec<Unlock> CODEC = Codec.STRING.transform(Unlock::parse, Unlock::toString);
 
     public sealed interface Condition {
         /** {@code count} beds broken anywhere in the game; {@link #ALL} for every one. */

@@ -55,6 +55,8 @@ public final class Keepers implements GameModule, Building.Reserves {
 
     private record Standing(PointMarker at, Npc npc) {}
 
+    private record Down(Post post, boolean forGood) {}
+
     private record Drop(Player by, long tick) {}
 
     private static final String LOOK = "keepers:look";
@@ -75,6 +77,8 @@ public final class Keepers implements GameModule, Building.Reserves {
     private final Map<DroppedItemEntity, Drop> dropped = new IdentityHashMap<>();
     private Function<ItemStack, @Nullable String> roles = item -> null;
     private final Map<Entity, Standing> standing = new IdentityHashMap<>();
+    private final Map<PointMarker, Down> down = new IdentityHashMap<>();
+    private final Map<Entity, Post> postOf = new IdentityHashMap<>();
     private Game game;
 
     private Keepers() {}
@@ -117,13 +121,7 @@ public final class Keepers implements GameModule, Building.Reserves {
     public void install(@NotNull Game game) {
         this.game = game;
         for (Post post : posts) {
-            for (PointMarker at : game.arena().markers(post.key())) {
-                Npc.Builder keeper = Npc.builder().body(post.body())
-                        .on(Trigger.right(), interaction -> post.use().use(game, interaction.player(), at));
-                post.labels().apply(game).forEach(line -> keeper.line(line.rise(), line.text()));
-                Npc npc = keeper.spawn(facing(at), Match.scenery(game));
-                standing.put(npc.entity(), new Standing(at, npc));
-            }
+            for (PointMarker at : game.arena().markers(post.key())) raise(post, at);
         }
         game.state().alarms().register(LOOK, (tick, payload) -> {
             game.state().alarms().arm(LOOK, tick + 1);
@@ -135,12 +133,41 @@ public final class Keepers implements GameModule, Building.Reserves {
                 dropped.put(e.item(), new Drop(e.player(), game.tick()));
             }
         });
-        if (!standing.isEmpty()) game.state().alarms().arm(LOOK, game.tick() + 1);
+        game.state().alarms().arm(LOOK, game.tick() + 1); // a closed side's keepers may come up later
         // captured: a pearl cannot land in a shopkeeper's space; the user: it is refused and handed back, no use spent
         game.on(PearlTeleportEvent.class, PearlTeleportEvent::shooter, e -> {
             if (!(e.shooter() instanceof Player thrower) || game.roster().slotOf(thrower) == null || !inSpace(e.target())) return;
             e.setCancelled(true);
             handBack(thrower, ItemStack.of(Material.ENDER_PEARL));
+        });
+    }
+
+    private void raise(Post post, PointMarker at) {
+        Npc.Builder keeper = Npc.builder().body(post.body())
+                .on(Trigger.right(), interaction -> post.use().use(game, interaction.player(), at));
+        post.labels().apply(game).forEach(line -> keeper.line(line.rise(), line.text()));
+        Npc npc = keeper.spawn(facing(at), Match.scenery(game));
+        standing.put(npc.entity(), new Standing(at, npc));
+        postOf.put(npc.entity(), post);
+    }
+
+    /** Takes down the keepers of {@code group}'s points; {@code forGood} also frees the ground they kept. */
+    public void close(@NotNull String group, boolean forGood) {
+        standing.entrySet().removeIf(entry -> {
+            Standing post = entry.getValue();
+            if (!post.at().group().equals(group)) return false;
+            post.npc().remove();
+            down.put(post.at(), new Down(postOf.remove(entry.getKey()), forGood));
+            return true;
+        });
+    }
+
+    /** Puts {@code group}'s keepers back up. */
+    public void open(@NotNull String group) {
+        down.entrySet().removeIf(entry -> {
+            if (!entry.getKey().group().equals(group)) return false;
+            raise(entry.getValue().post(), entry.getKey());
+            return true;
         });
     }
 
@@ -180,12 +207,17 @@ public final class Keepers implements GameModule, Building.Reserves {
         int reach = game != null ? game.rules().resolve(Scope.GAME, RESERVE) : -1;
         if (reach < 0) return false;
         int height = game.rules().resolve(Scope.GAME, RESERVE_HEIGHT);
-        for (Standing post : standing.values()) {
-            Point feet = post.at().point();
-            if (Math.abs(pos.blockX() - feet.blockX()) <= reach && Math.abs(pos.blockZ() - feet.blockZ()) <= reach
-                    && Math.abs(pos.blockY() - feet.blockY()) <= height) return true;
+        for (Standing post : standing.values()) if (near(pos, post.at().point(), reach, height)) return true;
+        // one coming back needs its ground clear
+        for (Map.Entry<PointMarker, Down> entry : down.entrySet()) {
+            if (!entry.getValue().forGood() && near(pos, entry.getKey().point(), reach, height)) return true;
         }
         return false;
+    }
+
+    private static boolean near(Point pos, Point feet, int reach, int height) {
+        return Math.abs(pos.blockX() - feet.blockX()) <= reach && Math.abs(pos.blockZ() - feet.blockZ()) <= reach
+                && Math.abs(pos.blockY() - feet.blockY()) <= height;
     }
 
     // toward the side's spawn when it has one

@@ -1,5 +1,6 @@
 package tennacle.games.bedwars;
 
+import tennacle.games.Bases;
 import tennacle.games.Generators;
 import tennacle.games.Match;
 import tennacle.games.Timeline;
@@ -91,12 +92,12 @@ final class Forges implements GameModule {
             List<Generators.Generator> iron = new ArrayList<>();
             for (PointMarker point : game.arena().markers(BedWars.FORGE_IRON)) {
                 if (!point.group().equals(team.id()) || point.payload() == null) continue;
-                for (int i = point.payload().getInt(mode); i > 0; i--) iron.add(generators.add(point.point(), IRON, 1, ironPool));
+                for (int i = point.payload().getInt(mode); i > 0; i--) iron.add(generators.add(point.point(), IRON, 1, ironPool).base(team.id()));
             }
             Generators.Pool goldPool = generators.pool(0);
-            Generators.Generator gold = generators.add(forge.point(), GOLD, 1, goldPool);
+            Generators.Generator gold = generators.add(forge.point(), GOLD, 1, goldPool).base(team.id());
             Generators.Pool emeraldPool = generators.pool(0);
-            Generators.Generator emerald = generators.add(forge.point(), EMERALD, 1, emeraldPool);
+            Generators.Generator emerald = generators.add(forge.point(), EMERALD, 1, emeraldPool).base(team.id());
             forges.put(team.id(), new Forge(iron, ironPool, gold, goldPool, emerald, emeraldPool));
         }
         generators.carry(stack -> stack.material() == Material.IRON_INGOT ? game.rules().resolve(Scope.GAME, CARRY_IRON)
@@ -126,6 +127,7 @@ final class Forges implements GameModule {
 
 
     private void start() {
+        forges.keySet().removeIf(this::disabled);
         for (String team : forges.keySet()) {
             retime(team);
             Forge forge = forges.get(team);
@@ -133,6 +135,11 @@ final class Forges implements GameModule {
             forge.gold().start(FIRST);
         }
         game.state().alarms().arm(BOOST_ALARM, game.tick() + game.rules().resolve(Scope.GAME, BOOST));
+    }
+
+    private boolean disabled(String team) {
+        Bases bases = Bases.of(game);
+        return bases != null && bases.disabled(team);
     }
 
     private boolean boosted() {
