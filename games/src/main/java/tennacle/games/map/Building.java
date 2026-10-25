@@ -13,6 +13,7 @@ import io.github.term4.polyp.api.event.fluid.FluidSpreadEvent;
 import net.kyori.adventure.key.Key;
 import net.minestom.server.codec.Codec;
 import io.github.term4.grotto.state.StateKey;
+import io.github.term4.polyp.config.KeySet;
 import net.minestom.server.coordinate.Point;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.item.ItemDropEvent;
@@ -48,8 +49,8 @@ public final class Building {
     public static final StateKey<Integer> FLOOR = StateKey.of("space.build.floor", Codec.INT, -1);
     /** May place outside the mode's build region - still under the height and above the floor. */
     public static final StateKey<Boolean> OUTSIDE = StateKey.of("space.build.outside", Codec.BOOLEAN, false);
-    /** May drop an item below the floor; off, the drop is refused (Hypixel) and the inventory itself stays usable. */
-    public static final StateKey<Boolean> FLOOR_DROPS = StateKey.of("space.floor.drops", Codec.BOOLEAN, true);
+    /** What may be dropped below the floor; anything else is refused (Hypixel) and the inventory itself stays usable. */
+    public static final StateKey<KeySet> FLOOR_DROPS = StateKey.of("space.floor.drops", KeySet.CODEC, KeySet.except());
 
     /** A block a member put there. */
     public static final String PLACED = "placed";
@@ -304,7 +305,7 @@ public final class Building {
         });
         game.on(ItemDropEvent.class, e -> {
             Player player = e.getPlayer();
-            if (game.roster().slotOf(player) == null || game.rules().resolve(player, FLOOR_DROPS)) return;
+            if (game.roster().slotOf(player) == null || game.rules().resolve(player, FLOOR_DROPS).admits(e.getItemStack().material().key())) return;
             if (space.belowFloor(player, player.getPosition())) e.setCancelled(true);
         });
         // Polyp primes a placed TNT inside the placement, before this handler refuses the block: the same refusal

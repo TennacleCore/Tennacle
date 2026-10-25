@@ -202,7 +202,10 @@ class RefusalsTest extends HeadlessServerTest {
             a.teleport(new Pos(0.5, 55, 0.5)).join();
             ItemDropEvent low = new ItemDropEvent(a, ItemStack.of(Material.IRON_INGOT));
             EventDispatcher.call(low);
-            assertTrue(low.isCancelled(), "nothing drops below the build floor");
+            assertTrue(low.isCancelled(), "no resource drops below the build floor");
+            ItemDropEvent bow = new ItemDropEvent(a, ItemStack.of(Material.BOW));
+            EventDispatcher.call(bow);
+            assertFalse(bow.isCancelled(), "an item still may: a bow to a teammate");
             a.teleport(new Pos(0.5, 70, 0.5)).join();
             ItemDropEvent high = new ItemDropEvent(a, ItemStack.of(Material.IRON_INGOT));
             EventDispatcher.call(high);

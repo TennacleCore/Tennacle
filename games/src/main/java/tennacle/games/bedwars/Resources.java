@@ -22,5 +22,9 @@ final class Resources {
     static final java.util.Map<Material, String> NAMES = java.util.Map.of(IRON.material(), IRON.id(), GOLD.material(), GOLD.id(),
             DIAMOND.material(), DIAMOND.id(), EMERALD.material(), EMERALD.id());
 
+    /** Their item keys, in the order a kill's hand-over prints them. */
+    static final net.kyori.adventure.key.Key[] KEYS = {IRON.material().key(), GOLD.material().key(), DIAMOND.material().key(),
+            EMERALD.material().key()};
+
     private Resources() {}
 }
