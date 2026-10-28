@@ -407,7 +407,7 @@ public final class BedWars {
                 .rule(Respawns.PROTECT_TICKS, 60L) // captured: 3 s, your own attack ends it
                 .rule(KillCredit.TICKS, 200L) // captured: the 10 s credit window
                 .rule(Spoils.TO_KILLER, KeySet.only(Resources.KEYS)) // captured, in this order
-                // the user, 2026-10-23: a fireball's death and a final walk-out leave the resources where they stood
+                // the user, 2026-10-23, uncaptured: a fireball's death and a final walk-out leave the resources where they stood
                 .rule(Spoils.DROPS_FROM, KeySet.only(EntityType.FIREBALL.key()))
                 .rule(Spoils.LEAVE_DROPS, true)
                 .rule(Beds.DESTROY, 30L * 60 * 20) // Bed Gone

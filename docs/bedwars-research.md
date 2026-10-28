@@ -1261,6 +1261,11 @@ assumed red; a trap refused without a bed says the lore's red "Can't be purchase
   wipe what they got, and what does not fit lands at their feet.
 - **Anti-denial**: no dropping or inventory below the build limit; the cursor and crafting grid do not
   hide resources; logging out mid-fight still pays the killer, even over the void.
+- **Dropped, not handed over (the user, 2026-10-23, UNCAPTURED)**: a death by a fireball (the killing blast, or the
+  last hit before a fall or the void) and a final-kill disconnect lay the resources where the dead stood, no spread,
+  nobody paid (`combat.death.drops-from` = `only(minecraft:fireball)`, `combat.death.leave-drops` = true). The user's
+  description, not data: capture both on the ranked server and on Hypixel (where the items land, any spread or
+  pickup delay, whether a void death keeps them, and whether a plain disconnect differs from a final one).
 - **The last death** (the user, 2026-09-28): the final kill that decides the game left its victim standing where
   they died, in their armor. The elimination's ghosting ran (`Presentation`, twenty ticks after the death pose)
   but dressed nobody; now the eliminated wait as the dead do, a whole body in the wait's kit
@@ -1604,7 +1609,8 @@ bought, each tier), and each resource in a stretch gets one line:
    compass target. A quick-comms message points the compass nowhere: it chats and nothing else (the user, 2026-09-29).
 4. **With a party**: the forge split, the Heal Pool, every trap and Magic Milk are settled (2026-09-25).
 5. **Deaths**: the respawn, respawn invincibility, the void kill, the credit window and a final death are
-   captured (2026-09-25). AFK is not being tested.
+   captured (2026-09-25). AFK is not being tested. Still to capture: a fireball kill's resources and a final-kill
+   disconnect's (section 8, "Dropped, not handed over"), on the ranked server and on Hypixel.
 6. **Beds**: captured (2026-09-25).
 7. **Utilities**: the bridge egg, pop-up tower, sponge, bedbug, Dream Defender and golden apple are settled
    (2026-09-25). TNT and fireball physics are already measured, and TNT never breaks beds (our play).
