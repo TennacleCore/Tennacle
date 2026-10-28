@@ -120,7 +120,8 @@ public final class TeamChat implements GameModule {
     }
 
     // a ghost is unbound: their seat still names the game
-    private static @Nullable Game gameOf(Player player) {
+    /** {@code player}'s game, a dead seat's included. */
+    static @Nullable Game gameOf(Player player) {
         Game game = Game.of(player);
         if (game != null) return game;
         for (Game candidate : Matches.grotto().games()) {

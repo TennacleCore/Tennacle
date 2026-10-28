@@ -77,6 +77,7 @@ public final class GamesModule {
         GrottoCommands.register(); // /grotto: spectate, and a game id from a board code
         LobbyCommands.register(); // /spawn|/lobby|/l - a seated player departs their game first
         TeamChat.register(); // /shout: past team chat, the whole game
+        Who.register();
         Careers.register(); // /stats: every mode's career line
         Sumo.install(); // ring-out over a void plane; the platform picks the knockback
         Boxing.install(); // speed 2, first to 10 hits
