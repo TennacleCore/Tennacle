@@ -37,11 +37,15 @@ tennacle.arena-dir = arenas
 # tennacle.api.bind = 127.0.0.1
 # tennacle.api.port = 8090
 # tennacle.api.per-minute = 120
-# the private API, beside it, for our own tools: off until it has tokens, one per caller, comma separated, sent as
-# Authorization: Bearer <token>. Keep its bind on the private network
+# behind a reverse proxy that sets X-Forwarded-For: its last hop is the client, for the per-client limit on unknown
+# keys. Leave off otherwise, or anyone can pick the address they are limited as
+# tennacle.api.trust-forwarded = false
+# the private API, beside it, for our own tools: off until it has tokens, one name:token pair per caller, comma
+# separated, sent as Authorization: Bearer <token>. Moderation it does is recorded under the caller's name. Keep
+# its bind on the private network
 # tennacle.api.private-bind = 127.0.0.1
 # tennacle.api.private-port = 8091
-# tennacle.api.private-tokens = <a long random token>
+# tennacle.api.private-tokens = panel:<a long random token>
 
 # hands every player the staff tools (/gamemode, /lag, /shard stall and friends), which otherwise need
 # tennacle.staff.<command> or a role holding it. On by default only on a loopback bind

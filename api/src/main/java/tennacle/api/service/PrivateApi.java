@@ -30,38 +30,42 @@ import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 
 /**
  * Our own tools' API: a player's whole record, moderation that lands on whichever server they are on, and who is
- * where. Bound to the private network, each caller with its own token ({@code tennacle.api.private-tokens}, sent as
- * {@code Authorization: Bearer <token>}). It acts as the console does: above every staff rank.
+ * where. Bound to the private network, each caller with its own named token ({@code tennacle.api.private-tokens},
+ * sent as {@code Authorization: Bearer <token>}). It acts as the console does: above every staff rank. A record
+ * names the caller after whoever the body says acted: a token holder can claim any name, but not another caller's.
  */
 public final class PrivateApi {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PrivateApi.class);
     private static final int MAX_BODY = 16 * 1024;
+    private static final int MAX_REASON = 256;
+    private static final int MAX_NAME = 16;
+    private static final int MAX_DURATION = 16;
 
     private final HttpServer http;
     private final Directory directory;
     private final Punishments punishments;
-    private final Set<byte[]> tokens;
+    private final Map<String, byte[]> tokens = new LinkedHashMap<>();
 
-    private PrivateApi(HttpServer http, Database db, Directory directory, Set<String> tokens) {
+    private PrivateApi(HttpServer http, Database db, Directory directory, Map<String, String> tokens) {
         this.http = http;
         this.directory = directory;
         this.punishments = new PgPunishments(db);
-        this.tokens = tokens.stream().map(t -> t.getBytes(StandardCharsets.UTF_8)).collect(java.util.stream.Collectors.toSet());
+        tokens.forEach((name, token) -> this.tokens.put(name, token.getBytes(StandardCharsets.UTF_8)));
     }
 
     static @NotNull PrivateApi start(@NotNull Database db, @NotNull Directory directory, @NotNull String bind, int port,
-                                     @NotNull Set<String> tokens) throws IOException {
+                                     @NotNull Map<String, String> tokens) throws IOException {
         HttpServer http = HttpServer.create(new InetSocketAddress(bind, port), 0);
         PrivateApi api = new PrivateApi(http, db, directory, tokens);
         http.createContext("/internal/v1/", exchange -> Http.serve(exchange, LOGGER, api::handle));
@@ -78,8 +82,26 @@ public final class PrivateApi {
         http.stop(0);
     }
 
+    /** {@code name:token} pairs, comma separated; throws on anything else, never echoing a token. */
+    public static @NotNull Map<String, String> tokens(@NotNull String raw) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String entry : raw.split(",")) {
+            entry = entry.trim();
+            if (entry.isEmpty()) continue;
+            int colon = entry.indexOf(':');
+            String name = colon < 0 ? "" : entry.substring(0, colon).trim();
+            String token = colon < 0 ? "" : entry.substring(colon + 1).trim();
+            if (!name.matches("[A-Za-z0-9_-]{1," + MAX_NAME + "}") || token.isEmpty()) {
+                throw new IllegalStateException("tennacle.api.private-tokens takes name:token pairs, comma separated, "
+                        + "each name 1 to " + MAX_NAME + " letters, digits, - or _");
+            }
+            if (out.put(name, token) != null) throw new IllegalStateException("two private API tokens are named " + name);
+        }
+        return out;
+    }
+
     private JsonElement handle(HttpExchange exchange) {
-        authorize(exchange);
+        String caller = authorize(exchange);
         List<String> path = List.of(exchange.getRequestURI().getPath().substring("/internal/v1/".length()).split("/"));
         String method = exchange.getRequestMethod();
         if (path.getFirst().equals("servers") && path.size() == 1 && method.equals("GET")) return servers();
@@ -89,25 +111,29 @@ public final class PrivateApi {
         if (path.size() != 3) return Http.notFound();
         if (!method.equals("POST")) throw new Http.Failure(405, "Actions are POST.");
         JsonObject body = body(exchange);
-        String by = text(body, "by", "API");
+        String claimed = text(body, "by", null, MAX_NAME);
+        String by = claimed == null ? caller : claimed + " via " + caller;
         return switch (path.get(2)) {
             case "ban" -> punish(player, Kind.BAN, body, by);
             case "mute" -> punish(player, Kind.MUTE, body, by);
             case "unban" -> lift(player, Kind.BAN, by);
             case "unmute" -> lift(player, Kind.MUTE, by);
-            case "kick" -> kick(player, text(body, "reason", ""), by);
+            case "kick" -> kick(player, text(body, "reason", "", MAX_REASON), by);
             default -> Http.notFound();
         };
     }
 
-    // constant time, so a token can't be guessed a byte at a time
-    private void authorize(HttpExchange exchange) {
+    // constant time and every token compared, so a token can't be guessed a byte at a time
+    private String authorize(HttpExchange exchange) {
         String header = exchange.getRequestHeaders().getFirst("Authorization");
         if (header == null || !header.startsWith("Bearer ")) throw new Http.Failure(401, "Send Authorization: Bearer <token>.");
         byte[] given = header.substring("Bearer ".length()).trim().getBytes(StandardCharsets.UTF_8);
-        boolean known = false;
-        for (byte[] token : tokens) known |= MessageDigest.isEqual(token, given);
-        if (!known) throw new Http.Failure(401, "That token isn't one of ours.");
+        String caller = null;
+        for (Map.Entry<String, byte[]> token : tokens.entrySet()) {
+            if (MessageDigest.isEqual(token.getValue(), given)) caller = token.getKey();
+        }
+        if (caller == null) throw new Http.Failure(401, "That token isn't one of ours.");
+        return caller;
     }
 
     private JsonElement record(Directory.Entry player) {
@@ -138,12 +164,12 @@ public final class PrivateApi {
     }
 
     private JsonElement punish(Directory.Entry player, Kind kind, JsonObject body, String by) {
-        String typed = text(body, "duration", "");
+        String typed = text(body, "duration", "", MAX_DURATION);
         long length = Lengths.parse(typed);
         if (length < 0) throw new Http.Failure(400, "duration reads like 30m, 2h, 7d, 1w or perm.");
         long now = System.currentTimeMillis();
         long until = length == Punishments.FOREVER ? Punishments.FOREVER : now + length;
-        Punishment added = punishments.add(player.id(), kind, text(body, "reason", ""), null, by, now, until).join();
+        Punishment added = punishments.add(player.id(), kind, text(body, "reason", "", MAX_REASON), null, by, now, until).join();
         Network.bus().publish(Topics.PUNISHED, new Topics.Punished(Network.server(), player.id(), kind.name()));
         return punishment(added, now);
     }
@@ -214,9 +240,12 @@ public final class PrivateApi {
         }
     }
 
-    private static String text(JsonObject body, String field, @Nullable String fallback) {
+    private static String text(JsonObject body, String field, @Nullable String fallback, int max) {
         JsonElement value = body.get(field);
         if (value == null || value.isJsonNull()) return fallback;
-        return value.getAsString();
+        if (!value.isJsonPrimitive()) throw new Http.Failure(400, field + " is text.");
+        String text = value.getAsString();
+        if (text.length() > max) throw new Http.Failure(400, field + " is at most " + max + " characters.");
+        return text;
     }
 }

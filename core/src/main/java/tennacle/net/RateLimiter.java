@@ -16,10 +16,12 @@ public interface RateLimiter {
     static @NotNull RateLimiter local() {
         final class Bucket {
             double tokens = -1;
-            long at;
+            volatile long at;
         }
         Map<String, Bucket> buckets = new ConcurrentHashMap<>();
         return (key, perMinute, now) -> {
+            // a bucket idle a minute is full again, the same as none: keyed by client address, the map would only grow
+            if (buckets.size() > 10_000) buckets.values().removeIf(b -> now - b.at >= 60_000);
             Bucket bucket = buckets.computeIfAbsent(key, k -> new Bucket());
             synchronized (bucket) {
                 bucket.tokens = bucket.tokens < 0 ? perMinute

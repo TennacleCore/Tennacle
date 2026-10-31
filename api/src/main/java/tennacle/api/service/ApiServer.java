@@ -39,11 +39,11 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -59,12 +59,17 @@ public final class ApiServer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ApiServer.class);
     private static final UUID UNKNOWN = new UUID(0, 0);
     private static final long KEY_CACHE_MILLIS = 60_000;
+    private static final int KNOWN_KEYS = 10_000;
+    private static final int LOOKUPS_PER_MINUTE = 30;
 
-    /** {@code privatePort} 0 picks a free one; no {@code tokens}, no private API. */
+    /**
+     * {@code privatePort} 0 picks a free one; no {@code tokens} (name to token), no private API. {@code forwarded}
+     * trusts the last {@code X-Forwarded-For} hop as the client: only behind a proxy that sets it.
+     */
     public record Settings(@NotNull String bind, int port, int perMinute, long keepMillis, @NotNull String privateBind,
-                           int privatePort, @NotNull Set<String> tokens) {}
+                           int privatePort, @NotNull Map<String, String> tokens, boolean forwarded) {}
 
-    private record Known(@Nullable UUID owner, long until) {}
+    private record Known(@NotNull UUID owner, long until) {}
 
     private final HttpServer http;
     private final @Nullable PrivateApi internal;
@@ -74,7 +79,15 @@ public final class ApiServer {
     private final PgReplayCatalog catalog;
     private final RateLimiter limit;
     private final int perMinute;
-    private final Map<String, Known> known = new ConcurrentHashMap<>();
+    private final boolean forwarded;
+    // valid keys only, by hash: made-up ones never enter it
+    private final Map<String, Known> known = Collections.synchronizedMap(new LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Known> eldest) {
+            return size() > KNOWN_KEYS;
+        }
+    });
+    private final RateLimiter lookups = RateLimiter.local();
 
     private ApiServer(HttpServer http, Database db, Settings settings, RateLimiter limit) throws IOException {
         this.http = http;
@@ -84,6 +97,7 @@ public final class ApiServer {
         this.catalog = new PgReplayCatalog(db, settings.keepMillis());
         this.limit = limit;
         this.perMinute = settings.perMinute();
+        this.forwarded = settings.forwarded();
         this.internal = settings.tokens().isEmpty() ? null
                 : PrivateApi.start(db, directory, settings.privateBind(), settings.privatePort(), settings.tokens());
     }
@@ -98,8 +112,8 @@ public final class ApiServer {
                 Config.integer("tennacle.api.per-minute", 120),
                 TimeUnit.DAYS.toMillis(Config.integer("tennacle.replays.keep-days", 30)),
                 Config.string("tennacle.api.private-bind", "127.0.0.1"), Config.integer("tennacle.api.private-port", 8091),
-                Arrays.stream(Config.string("tennacle.api.private-tokens", "").split(",")).map(String::trim)
-                        .filter(token -> !token.isEmpty()).collect(Collectors.toSet()));
+                PrivateApi.tokens(Config.string("tennacle.api.private-tokens", "")),
+                Config.flag("tennacle.api.trust-forwarded", false));
         Access.owners(Arrays.stream(Config.string("tennacle.owners", "").split(",")).map(String::trim)
                 .filter(owner -> !owner.isEmpty()).collect(Collectors.toSet()));
         ApiServer server = start(db, settings, limit);
@@ -129,6 +143,7 @@ public final class ApiServer {
 
     public static @NotNull ApiServer start(@NotNull Database db, @NotNull Settings settings, @NotNull RateLimiter limit) throws IOException {
         PlayerPrefs.vault(() -> new StatRouting(new PgVault(db), new PgStats(db))); // grants read through it
+        Http.bound();
         HttpServer http = HttpServer.create(new InetSocketAddress(settings.bind(), settings.port()), 0);
         ApiServer server = new ApiServer(http, db, settings, limit);
         http.createContext("/v1/", exchange -> Http.serve(exchange, LOGGER, server::handle));
@@ -178,20 +193,33 @@ public final class ApiServer {
         String key = exchange.getRequestHeaders().getFirst("API-Key");
         if (key == null || key.isBlank()) throw new Http.Failure(401, "Send your key as the API-Key header. /api new in game makes one.");
         long now = System.currentTimeMillis();
-        Known cached = known.get(key);
+        String hash = ApiKeys.hash(key);
+        Known cached = known.get(hash);
         if (cached == null || cached.until() < now) {
-            cached = new Known(keys.owner(key).join(), now + KEY_CACHE_MILLIS);
-            known.put(key, cached);
+            // an unknown key costs a database lookup: budgeted per client, before any key is checked
+            RateLimiter.Spent lookup = lookups.spend(client(exchange), LOOKUPS_PER_MINUTE, now);
+            if (!lookup.allowed()) refuse(exchange, lookup, "Too many keys we don't know from here.");
+            UUID owner = keys.owner(key).join();
+            if (owner == null) throw new Http.Failure(401, "That key isn't valid. It may have been revoked.");
+            cached = new Known(owner, now + KEY_CACHE_MILLIS);
+            known.put(hash, cached);
         }
-        if (cached.owner() == null) throw new Http.Failure(401, "That key isn't valid. It may have been revoked.");
-        RateLimiter.Spent spent = limit.spend(ApiKeys.hash(key), perMinute, now);
+        RateLimiter.Spent spent = limit.spend(hash, perMinute, now);
         exchange.getResponseHeaders().add("RateLimit-Limit", String.valueOf(perMinute));
         exchange.getResponseHeaders().add("RateLimit-Remaining", String.valueOf(spent.remaining()));
-        if (!spent.allowed()) {
-            exchange.getResponseHeaders().add("Retry-After", String.valueOf(spent.retryAfterSeconds()));
-            throw new Http.Failure(429, "Too many requests. Try again in " + spent.retryAfterSeconds() + "s.");
-        }
+        if (!spent.allowed()) refuse(exchange, spent, "Too many requests.");
         return cached.owner();
+    }
+
+    private static void refuse(HttpExchange exchange, RateLimiter.Spent spent, String why) {
+        exchange.getResponseHeaders().add("Retry-After", String.valueOf(spent.retryAfterSeconds()));
+        throw new Http.Failure(429, why + " Try again in " + spent.retryAfterSeconds() + "s.");
+    }
+
+    private String client(HttpExchange exchange) {
+        String chain = forwarded ? exchange.getRequestHeaders().getFirst("X-Forwarded-For") : null;
+        if (chain != null && !chain.isBlank()) return chain.substring(chain.lastIndexOf(',') + 1).trim();
+        return exchange.getRemoteAddress().getAddress().getHostAddress();
     }
 
     private JsonElement key(UUID owner) {
@@ -274,8 +302,10 @@ public final class ApiServer {
         return out;
     }
 
+    // /stats shows names without career-; V6 dropped it from Bed Wars' ids, other modes still carry it
     private JsonElement leaderboard(String mode, String stat, int limit) {
-        List<StatStore.Standing> top = stats.top(mode + ":career-" + stat, limit).join();
+        List<StatStore.Standing> top = stats.top(mode + ":" + stat, limit).join();
+        if (top.isEmpty()) top = stats.top(mode + ":career-" + stat, limit).join();
         Map<UUID, Directory.Entry> names = directory.byIds(top.stream().map(StatStore.Standing::player).toList()).join();
         JsonArray ranks = new JsonArray();
         for (int i = 0; i < top.size(); i++) {

@@ -32,6 +32,14 @@ final class Http {
 
     private Http() {}
 
+    // read once per JVM, at the first HttpServer; the defaults never time out. The response clock starts once the
+    // request is read, so it includes the handler's database wait
+    static void bound() {
+        System.getProperties().putIfAbsent("sun.net.httpserver.maxReqTime", "10");
+        System.getProperties().putIfAbsent("sun.net.httpserver.maxRspTime", "60");
+        System.getProperties().putIfAbsent("jdk.httpserver.maxConnections", "1000");
+    }
+
     static void serve(HttpExchange exchange, Logger logger, Handler handler) throws IOException {
         try (exchange) {
             try {

@@ -90,4 +90,12 @@ class RedisNetworkTest {
         assertTrue(!over.allowed() && over.retryAfterSeconds() > 0);
         assertTrue(first.spend("k", 5, now + 60_000).allowed(), "the next minute starts over");
     }
+
+    @Test
+    void deadRedisLimitsAlone() {
+        RateLimiter alone = new RedisRateLimiter(Redis.connect("redis://127.0.0.1:1"));
+        long now = 600_000;
+        for (int i = 0; i < 5; i++) assertTrue(alone.spend("k", 5, now).allowed(), "counted in this process instead");
+        assertTrue(!alone.spend("k", 5, now).allowed(), "and still a limit");
+    }
 }

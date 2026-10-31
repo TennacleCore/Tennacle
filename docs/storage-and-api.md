@@ -14,7 +14,10 @@ public one for players' bots. Drafted 2026-10-19; the "Today" table is how it st
   ranked by `(stat, value desc)`. A `StatRouting` vault sends them there, so Grotto's counters didn't change. The
   blobs already stored moved over once at boot.
 - **The public API is its own process** (`:api`, `TennacleApi`). Keys come from `/api new` in game, shown once and
-  stored hashed in `api_keys`. Each key is limited per minute, a token bucket in the process. Endpoints:
+  stored hashed in `api_keys`. Each key is limited per minute, a token bucket in the process. A key not yet known
+  costs a database lookup, so each client gets 30 of those a minute before any key is checked; behind a proxy,
+  `tennacle.api.trust-forwarded` makes the client the last `X-Forwarded-For` hop. A request must arrive within 10 s
+  and be answered within 60 s. Endpoints:
   `/v1/key`, `/v1/players/{name|uuid}`, `.../stats`, `.../matches`, `/v1/matches/{id}`,
   `/v1/leaderboards/{mode}/{stat}`.
 - **Replays are watched in game only.** The API says whether a match's replay is still watchable; it serves no bytes.
@@ -30,11 +33,13 @@ public one for players' bots. Drafted 2026-10-19; the "Today" table is how it st
     - `/msg`, `/r` and conversations reach a player on another server. The sender's server runs the block and
       privacy checks; the target's server only delivers and answers.
     - A new or revoked API key clears the API's key cache.
-  - `RateLimiter`: the public API's per-key minute, shared by every API process.
+  - `RateLimiter`: the public API's per-key minute, shared by every API process. While Redis is unreachable each
+    process counts alone.
   - Without Redis, each process works alone (`LocalBus`, `LocalPresence`), as before.
   - Parties and queues stay in memory, a refactor of their own.
-- **Private API** in the API service, on its own port (`tennacle.api.private-*`), with a bearer token per caller.
-  It acts as the console does. Endpoints:
+- **Private API** in the API service, on its own port (`tennacle.api.private-*`), with a named bearer token per
+  caller (`name:token`). It acts as the console does, and records the caller's name: `Term4 via panel` when the body
+  says `by`, `panel` alone otherwise. Endpoints:
   - `GET /internal/v1/players/{name|uuid}`: role, grants, owner, where they are online, every punishment
   - `POST .../ban|mute` (`duration`, `reason`, `by`)
   - `POST .../unban|unmute|kick`
