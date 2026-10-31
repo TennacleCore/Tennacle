@@ -29,8 +29,12 @@ application {
         // MotionTracker.tickFlowPush, 10-17 and again 10-18. Drop on a JDK with the fix; an unknown -XX flag stops the JVM
         "-XX:+UnlockDiagnosticVMOptions",
         "-XX:-ReduceAllocationMerges",
-        // every JIT deopt, to logs/ beside tennacle.log, for a repeat of the above
-        "-Xlog:deoptimization=debug:file=logs/deopt.log:time,tid:filecount=5,filesize=20m",
+        // JAVA_OPTS / TENNACLE_OPTS come later on the line, so a host overrides this
+        "-Xmx4g",
+        // Minestom answers a tick-thread OOM with stopCleanly() and leaves the JVM up; exit instead (no hook runs)
+        "-XX:+ExitOnOutOfMemoryError",
+        "-XX:+HeapDumpOnOutOfMemoryError",
+        "-XX:HeapDumpPath=logs",
     )
 }
 

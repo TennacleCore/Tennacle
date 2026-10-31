@@ -24,11 +24,13 @@ public final class Health {
     private static final int WINDOW = 20; // a second of ticks
     private static final double TICK_MS = 50.0;
     private static final long REPORT_GAP_MS = 30_000;
+    private static final long STALLED_MS = 5_000;
 
     private static final double[] recent = new double[WINDOW];
     private static int at;
     private static long reportedAt;
     private static volatile double averageMs;
+    private static volatile long tickedAt; // 0 until the first tick
     private static volatile HttpServer http;
     private static final long BOOTED_AT = System.currentTimeMillis();
 
@@ -37,6 +39,7 @@ public final class Health {
     public static void install() {
         MinecraftServer.getGlobalEventHandler().addListener(ServerTickMonitorEvent.class, e -> {
             double ms = e.getTickMonitor().getTickTime();
+            tickedAt = System.currentTimeMillis();
             synchronized (recent) {
                 recent[at] = ms;
                 at = (at + 1) % WINDOW;
@@ -58,9 +61,10 @@ public final class Health {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress(Config.string("tennacle.health-bind", "127.0.0.1"), port), 0);
             server.createContext("/health", exchange -> {
-                byte[] body = status().getBytes(StandardCharsets.UTF_8);
+                String state = state(System.currentTimeMillis());
+                byte[] body = status(state).getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().add("Content-Type", "application/json");
-                exchange.sendResponseHeaders(200, body.length);
+                exchange.sendResponseHeaders(serving(state) ? 200 : 503, body.length);
                 try (OutputStream out = exchange.getResponseBody()) {
                     out.write(body);
                 }
@@ -92,8 +96,20 @@ public final class Health {
         }
     }
 
-    private static String status() {
-        return "{\"status\":\"" + (averageMs > TICK_MS * 2 ? "degraded" : "ok")
+    // the tick monitor fires every tick, so silence means the loop is gone or wedged
+    static String state(long now) {
+        long last = tickedAt;
+        if (last == 0) return "starting";
+        if (now - last > STALLED_MS) return "stalled";
+        return averageMs > TICK_MS * 2 ? "degraded" : "ok";
+    }
+
+    static boolean serving(String state) {
+        return state.equals("ok") || state.equals("degraded");
+    }
+
+    private static String status(String state) {
+        return "{\"status\":\"" + state
                 + "\",\"tps\":" + String.format(java.util.Locale.ROOT, "%.2f", tps())
                 + ",\"tickMs\":" + String.format(java.util.Locale.ROOT, "%.2f", averageMs)
                 + ",\"players\":" + MinecraftServer.getConnectionManager().getOnlinePlayerCount()
