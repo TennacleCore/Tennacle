@@ -9,6 +9,7 @@ import java.net.URI;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
 /** One connection pool and where its commands run: off the caller's thread, so the tick never waits on Redis. */
@@ -53,6 +54,11 @@ public final class Redis implements AutoCloseable {
     @Override
     public void close() {
         io.shutdown();
+        try {
+            io.awaitTermination(3, TimeUnit.SECONDS); // the last leaves' presence writes
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         pool.close();
     }
 }

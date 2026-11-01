@@ -1,6 +1,9 @@
 package tennacle.boot;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.MinecraftServer;
+import net.minestom.server.event.player.AsyncPlayerPreLoginEvent;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 public final class Shutdown {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(Shutdown.class);
+    public static final Component STOPPING = Component.text("This server is shutting down.", NamedTextColor.RED);
     private static final List<Step> steps = new ArrayList<>();
     private static volatile boolean running;
 
@@ -34,13 +38,16 @@ public final class Shutdown {
 
     public static void install() {
         Runtime.getRuntime().addShutdownHook(new Thread(Shutdown::run, "tennacle-shutdown"));
+        MinecraftServer.getGlobalEventHandler().addListener(AsyncPlayerPreLoginEvent.class, e -> {
+            if (running) e.getConnection().kick(STOPPING); // a late join would leave into closed stores
+        });
     }
 
     /** Idempotent: a signal and an explicit stop cannot run the steps twice. */
     public static synchronized void run() {
         if (running) return;
         running = true;
-        LOGGER.info("stopping: {} steps", steps.size());
+        LOGGER.info("stopping: {} steps, up to {}s", steps.size(), steps.stream().mapToLong(Step::seconds).sum());
         for (Step step : steps) {
             long started = System.currentTimeMillis();
             try {

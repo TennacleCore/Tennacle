@@ -40,10 +40,29 @@ public final class Config {
     public static @Nullable String value(@NotNull String key) {
         String property = System.getProperty(key);
         if (property != null && !property.isBlank()) return property.trim();
-        String env = System.getenv(key.replace('.', '_').replace('-', '_').toUpperCase(Locale.ROOT));
+        String env = System.getenv(env(key));
         if (env != null && !env.isBlank()) return env.trim();
         String file = FILE.getProperty(key);
         return file != null && !file.isBlank() ? file.trim() : null;
+    }
+
+    /**
+     * {@link #value}, but set-and-blank anywhere is a boot failure: an empty variable from a missing deploy secret
+     * must not read as "unset" and fall back to running without one.
+     */
+    public static @Nullable String secret(@NotNull String key) {
+        blank(key, System.getProperty(key), "the -D" + key + " property");
+        blank(key, System.getenv(env(key)), "the " + env(key) + " environment variable");
+        blank(key, FILE.getProperty(key), "tennacle.properties");
+        return value(key);
+    }
+
+    private static void blank(String key, @Nullable String set, String where) {
+        if (set != null && set.isBlank()) throw new IllegalStateException(key + " is blank in " + where + ": set it or remove it");
+    }
+
+    private static String env(String key) {
+        return key.replace('.', '_').replace('-', '_').toUpperCase(Locale.ROOT);
     }
 
     public static @NotNull String string(@NotNull String key, @NotNull String fallback) {

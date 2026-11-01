@@ -1,6 +1,7 @@
 package tennacle.server;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tennacle.boot.Config;
@@ -22,8 +23,8 @@ final class Networks {
 
     /** Before anything subscribes; the returned step closes it. */
     static @NotNull Runnable open() throws InterruptedException {
-        String server = Config.string("tennacle.server-id", "server-1");
         String url = Config.value("tennacle.redis.url");
+        String server = serverId(url, Config.value("tennacle.server-id"));
         if (url == null) {
             Network.use(new LocalBus(), new LocalPresence(), server);
             LOGGER.info("network: this server alone, as {}", server);
@@ -38,5 +39,14 @@ final class Networks {
             bus.close();
             redis.close();
         };
+    }
+
+    static @NotNull String serverId(@Nullable String redisUrl, @Nullable String named) {
+        if (named != null) return named;
+        if (redisUrl != null) {
+            throw new IllegalStateException("tennacle.redis.url needs tennacle.server-id: two servers on one id"
+                    + " erase each other's presence");
+        }
+        return "server-1";
     }
 }

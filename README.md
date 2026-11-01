@@ -14,6 +14,11 @@ server/build/install/Tennacle/bin/Tennacle
 Both the arena directory and the config file are read relative to the working directory, so start it from
 the repository root.
 
+A stop (SIGTERM or Ctrl+C) ends open games, kicks everyone, then flushes replays and account data, each step
+under its own deadline: up to 100 s in all, logged as the stop begins. Give the process manager a longer grace
+than that (`TimeoutStopSec=120` under systemd, `stop_grace_period: 120s` under Compose). Docker's 10 s default
+kills it before the replays land.
+
 Builds against the sibling `../Polyp`, `../Archipelago`, `../Barnacle`, `../Grotto`, `../Bloom`, `../Canvas`
 and `../schem` checkouts when present (live sources, no publish step); otherwise resolves the
 published/mavenLocal artifacts. `blocksandstuff-blocks` is a local fork and always comes from mavenLocal.

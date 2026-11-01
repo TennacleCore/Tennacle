@@ -22,6 +22,7 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
 import net.minestom.server.instance.InstanceContainer;
 import net.minestom.server.timer.TaskSchedule;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tennacle.Msg;
@@ -62,8 +63,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import java.util.stream.Collectors;
 
 /**
@@ -179,7 +182,9 @@ public final class TestServer {
         boolean loopback = bind.equals("127.0.0.1") || bind.equals("localhost") || bind.equals("::1");
         Path data = Config.path("tennacle.data-dir", "data");
 
-        MinecraftServer server = MinecraftServer.init(auth(loopback));
+        String velocity = Config.secret("tennacle.velocity-secret");
+        String tokens = Config.secret("tennacle.bungeeguard-tokens");
+        MinecraftServer server = MinecraftServer.init(auth(velocity, tokens, loopback));
         // the library routes listener, task and tick throwables here; the default prints to stderr, which the
         // log file never sees
         MinecraftServer.getExceptionManager().setExceptionHandler(e -> LOGGER.error("unhandled", e));
@@ -188,8 +193,7 @@ public final class TestServer {
         Mechanics.install();
         // loopback is also the PRODUCTION shape behind Velocity, so the bind alone is the wrong gate:
         // the arsenal defaults on only where forwarding is unauthenticated too
-        boolean unauthenticated = Config.value("tennacle.velocity-secret") == null
-                && Config.value("tennacle.bungeeguard-tokens") == null;
+        boolean unauthenticated = velocity == null && tokens == null;
         boolean devCommands = Config.flag("tennacle.dev-commands", loopback && unauthenticated);
         Runnable network = Networks.open(); // the bus first: the installs below subscribe to it
         Access.install();
@@ -273,8 +277,8 @@ public final class TestServer {
         // a map loads on its first game, off the tick thread (Matches.begin), and leaves once idle this long
         int idle = Config.integer("tennacle.map-idle-minutes", 10);
         Matches.grotto().expireBasesAfter(idle > 0 ? Duration.ofMinutes(idle) : null);
-        shutdownSteps(stores, network);
         server.start(bind, port);
+        shutdownSteps(stores, network); // after the bind: a failed one would wait out every tick step
         LOGGER.info("listening on {}:{} (dev commands {})", bind, port, devCommands ? "on" : "off");
     }
 
@@ -298,21 +302,33 @@ public final class TestServer {
                 if (game.status() == Game.Status.OPEN) game.end(Outcome.aborted());
             }
         }));
+        // while the stores and Redis are open: each leave stamps last seen and clears presence
+        Shutdown.step("players", 10, () -> kickAll(5));
         Shutdown.step("replays", 20, () -> Tapes.flush(15, TimeUnit.SECONDS)); // the cut games' files land
         Shutdown.step("editor", 10, () -> onTick(10, TestServer::autosaveAll));
-        Shutdown.step("player data", 15, () -> {
-            // the kicks come after these steps, too late to stamp a last seen
-            long now = System.currentTimeMillis();
-            for (Player player : MinecraftServer.getConnectionManager().getOnlinePlayers()) {
-                stores.directory().seen(player.getUuid(), player.getUsername(), now);
-            }
-            stores.closer().close(10, TimeUnit.SECONDS);
-        });
+        Shutdown.step("player data", 15, () -> stores.closer().close(10, TimeUnit.SECONDS));
         // before the clocks: a stage shard ticks on its own domain, and nothing else closes one
         Shutdown.step("theaters", 10, () -> onTick(10, Theaters::closeAll));
         Shutdown.step("shard clocks", 10, ExecutionDomain::shutdown);
         Shutdown.step("health endpoint", 5, Health::stop);
         Shutdown.step("network", 5, network);
+    }
+
+    private static void kickAll(long seconds) {
+        var connections = MinecraftServer.getConnectionManager();
+        List<Player> kicked = new CopyOnWriteArrayList<>();
+        onTick(seconds, () -> {
+            for (Player player : List.copyOf(connections.getConfigPlayers())) player.kick(Shutdown.STOPPING);
+            for (Player player : List.copyOf(connections.getOnlinePlayers())) {
+                player.kick(Shutdown.STOPPING);
+                kicked.add(player);
+            }
+        });
+        // a kicked player's leave fires on its next tick, from whichever domain ticks its world
+        long until = System.currentTimeMillis() + seconds * 1000;
+        while (System.currentTimeMillis() < until && kicked.stream().anyMatch(player -> !player.isRemoved())) {
+            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(20));
+        }
     }
 
     /** Runs {@code action} on the tick thread and waits: game teardown is not safe from a shutdown thread. */
@@ -338,10 +354,8 @@ public final class TestServer {
      * allowed only on a loopback bind, where nothing but the local proxy can reach the socket - without that
      * gate any direct connection hands over whatever UUID it likes.
      */
-    private static Auth auth(boolean loopback) {
-        String velocity = Config.value("tennacle.velocity-secret");
+    private static Auth auth(@Nullable String velocity, @Nullable String tokens, boolean loopback) {
         if (velocity != null) return new Auth.Velocity(velocity);
-        String tokens = Config.value("tennacle.bungeeguard-tokens");
         if (tokens != null) {
             return new Auth.Bungee(Set.of(tokens.split(",")).stream().map(String::trim)
                     .filter(t -> !t.isEmpty()).collect(Collectors.toUnmodifiableSet()));
@@ -358,7 +372,7 @@ public final class TestServer {
 
     /** Generated and kept once rather than defaulting to a secret that lives in the source. */
     private static String gameSecret(Path data) throws Exception {
-        String configured = Config.value("tennacle.game-secret");
+        String configured = Config.secret("tennacle.game-secret");
         if (configured != null) return configured;
         Path file = data.resolve("game-secret");
         if (Files.isReadable(file)) {

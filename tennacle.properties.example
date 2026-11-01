@@ -7,6 +7,7 @@ tennacle.bind = 127.0.0.1
 tennacle.port = 25566
 
 # proxy forwarding. Velocity modern forwarding is the production answer; bungeeguard tokens are comma separated
+# A secret key set to blank is a boot failure, never "unset"
 # tennacle.velocity-secret = <the proxy's forwarding secret>
 # tennacle.bungeeguard-tokens = <token>,<token>
 
@@ -28,7 +29,7 @@ tennacle.arena-dir = arenas
 # tennacle.replays.keep-days = 30
 
 # Redis: who is online where, and the events between servers and the API (bans, mutes, kicks, role changes,
-# /msg). Unset, this server works alone. server-id is this server's name among the others
+# /msg). Unset, this server works alone. server-id is this server's name among the others, required with redis
 # tennacle.redis.url = redis://localhost:6379
 # tennacle.server-id = server-1
 
