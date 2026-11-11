@@ -51,12 +51,17 @@ import java.util.concurrent.TimeUnit;
 
 import tennacle.commands.AppCommand;
 import tennacle.commands.Commands;
+import io.github.term4.grotto.Game;
+import tennacle.access.Access;
 import tennacle.access.Role;
+import tennacle.games.LobbyCommands;
 /**
  * The polyp example server's dev/test toolset plus the shard-aware {@code /boom}: lag simulation, profile
  * switches, explosions, enchants, effects, blockable swords, velocity-cap A/B.
  */
 public final class DevCommands {
+
+    public static final String GAMEMODE_OTHERS = "tennacle.staff.gamemode.others";
 
     private DevCommands() {}
 
@@ -75,6 +80,17 @@ public final class DevCommands {
         if (target == null) {
             Msg.fail(sender, "No player named ", Msg.v(name), " is online.");
             return;
+        }
+        if (sender != target) {
+            if (sender instanceof Player me && !Access.allows(me, GAMEMODE_OTHERS)) {
+                Msg.fail(sender, "You can set only your own gamemode.");
+                return;
+            }
+            Game playing = LobbyCommands.seatedIn(target);
+            if (playing != null && playing.status() == Game.Status.OPEN) {
+                Msg.fail(sender, Msg.v(target.getUsername()), " is in a game, so their gamemode stays.");
+                return;
+            }
         }
         gamemode(target, mode);
         if (sender != target) Msg.tag(sender, "gm", target.getUsername() + "'s gamemode: ", Msg.v(mode.name().toLowerCase()));
@@ -124,6 +140,7 @@ public final class DevCommands {
 
     public static void register(Polyp polyp) {
         skins();
+        Access.lowest(GAMEMODE_OTHERS, Role.MOD);
 
         // what the tab is ACTUALLY being sent for this viewer - the tab differs per client generation
         AppCommand tabdump = Commands.staff("tabdump", "What the tab list is sending you.").role(Role.MOD);

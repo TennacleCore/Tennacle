@@ -3,6 +3,7 @@ package tennacle.access;
 import io.github.term4.archipelago.testsupport.FakePlayer;
 import io.github.term4.archipelago.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.vault.MemoryVault;
+import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;
 import org.junit.jupiter.api.BeforeAll;
@@ -53,6 +54,19 @@ class AccessTest extends HeadlessServerTest {
     }
 
     @Test
+    void grantsRaiseTheStanding() {
+        assertEquals(Role.PLAYER, Access.standing(Grants.NONE));
+        assertEquals(Role.MOD, Access.standing(new Grants(Role.PLAYER, Set.of("tennacle.moderate.mute"))), "one grant into the branch");
+        assertEquals(Role.MOD, Access.standing(new Grants(Role.BUILDER, Set.of("tennacle.moderate.*"))));
+        assertEquals(Role.BUILDER, Access.standing(new Grants(Role.PLAYER, Set.of("tennacle.build.arena"))));
+        assertEquals(Role.PLAYER, Access.standing(new Grants(Role.PLAYER, Set.of("tennacle.staff.audit"))), "a tool is no rank");
+        assertEquals(Role.MOD, Access.standing(new Grants(Role.MOD, Set.of("tennacle.admin.role"))), "admin is the whole of it");
+        assertEquals(Role.ADMIN, Access.standing(new Grants(Role.PLAYER, Set.of("*"))));
+        assertTrue(Access.reachesAdmin("*") && Access.reachesAdmin("tennacle.*") && Access.reachesAdmin("tennacle.admin.role"));
+        assertFalse(Access.reachesAdmin("tennacle.moderate.*") || Access.reachesAdmin("tennacle.administer"));
+    }
+
+    @Test
     void aWildcardHoldsItsBranch() {
         Set<String> held = Set.of("a.b.*");
         assertTrue(Access.matches(held, "a.b"));
@@ -67,9 +81,12 @@ class AccessTest extends HeadlessServerTest {
         UUID id = p.player.getUuid();
         try {
             assertFalse(Access.allows(p.player, "tennacle.moderate.kick"));
+            tick(); // what earlier tests left queued
             heard.clear();
             Access.grant(id, "tennacle.moderate.kick").get(5, TimeUnit.SECONDS);
             assertTrue(Access.allows(p.player, "tennacle.moderate.kick"));
+            assertTrue(heard.isEmpty(), "listeners wait for the tick");
+            tick();
             assertEquals(List.of(p.player), heard, "an online change is heard");
             Access.revoke(id, "tennacle.moderate.kick").get(5, TimeUnit.SECONDS);
             assertFalse(Access.allows(p.player, "tennacle.moderate.kick"));
@@ -79,6 +96,11 @@ class AccessTest extends HeadlessServerTest {
         } finally {
             p.player.remove();
         }
+    }
+
+    private static void tick() {
+        MinecraftServer.getSchedulerManager().processTick();
+        MinecraftServer.getSchedulerManager().processTickEnd();
     }
 
     @Test

@@ -78,6 +78,49 @@ class AccessCommandsTest extends HeadlessServerTest {
     }
 
     @Test
+    void rolesStayBelowTheActor() {
+        FakePlayer boss = FakePlayer.connect(instance, new Pos(16.5, 65, 0.5), "RoleBoss");
+        FakePlayer head = FakePlayer.connect(instance, new Pos(18.5, 65, 0.5), "RoleHead");
+        FakePlayer peer = FakePlayer.connect(instance, new Pos(20.5, 65, 0.5), "RolePeer");
+        FakePlayer kid = FakePlayer.connect(instance, new Pos(22.5, 65, 0.5), "RoleKid");
+        try {
+            chat(boss, "role RoleHead mod");
+            chat(boss, "role RolePeer mod");
+            assertTrue(said(chat(boss, "grant RoleHead tennacle.admin.role"), "now holds tennacle.admin.role"));
+
+            assertTrue(said(chat(head, "role RoleKid admin"), "That's above your own."));
+            assertTrue(said(chat(head, "role RoleKid builder"), "RoleKid is now a Builder."));
+            assertTrue(said(chat(head, "role RolePeer player"), "They're at your level or above."));
+            assertTrue(said(chat(head, "role RoleHead admin"), "They're at your level or above."), "not even themselves");
+            assertTrue(said(chat(head, "role RoleBoss player"), "They're at your level or above."), "never an owner");
+        } finally {
+            boss.player.remove();
+            head.player.remove();
+            peer.player.remove();
+            kid.player.remove();
+        }
+    }
+
+    @Test
+    void adminGrantsAreTheOwners() {
+        FakePlayer boss = FakePlayer.connect(instance, new Pos(24.5, 65, 0.5), "RoleBoss");
+        FakePlayer admin = FakePlayer.connect(instance, new Pos(26.5, 65, 0.5), "GrantAdmin");
+        FakePlayer kid = FakePlayer.connect(instance, new Pos(28.5, 65, 0.5), "GrantKid");
+        try {
+            chat(boss, "role GrantAdmin admin");
+            assertTrue(said(chat(admin, "grant GrantKid tennacle.admin.grant"), "Only an owner grants those."));
+            assertTrue(said(chat(admin, "grant GrantKid *"), "Only an owner grants those."));
+            assertFalse(Access.allows(kid.player, "tennacle.admin.grant"));
+            assertTrue(said(chat(admin, "grant GrantKid tennacle.staff.audit"), "GrantKid now holds tennacle.staff.audit."));
+            assertTrue(said(chat(boss, "grant GrantKid tennacle.admin.grant"), "GrantKid now holds tennacle.admin.grant."));
+        } finally {
+            boss.player.remove();
+            admin.player.remove();
+            kid.player.remove();
+        }
+    }
+
+    @Test
     void anOfflinePlayerCanBeSet() throws Exception {
         FakePlayer boss = FakePlayer.connect(instance, new Pos(14.5, 65, 0.5), "RoleBoss");
         UUID away = UUID.randomUUID();

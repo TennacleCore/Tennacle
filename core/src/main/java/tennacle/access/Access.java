@@ -48,6 +48,9 @@ public final class Access {
     private static volatile Set<String> owners = Set.of();
     private static final Map<Role, Set<String>> lowest = new ConcurrentHashMap<>();
     private static final List<Consumer<Player>> changed = new CopyOnWriteArrayList<>();
+    // a single grant into one of these ranks like the role: a granted moderator outranks players. Admin stays "*"
+    private static final Map<Role, String> BRANCH = Map.of(Role.BUILDER, "tennacle.build", Role.MOD, "tennacle.moderate");
+    private static final String ADMIN_BRANCH = "tennacle.admin";
 
     private Access() {}
 
@@ -57,10 +60,7 @@ public final class Access {
         Network.bus().subscribe(Topics.REGRANTED, e -> {
             if (e.origin().equals(Network.server())) return;
             if (MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(e.player()) == null) return;
-            backend.reload(e.player()).thenRun(() -> MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
-                Player online = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(e.player());
-                if (online != null) for (Consumer<Player> listener : changed) listener.accept(online);
-            }));
+            backend.reload(e.player()).thenRun(() -> heard(e.player()));
         });
     }
 
@@ -132,6 +132,36 @@ public final class Access {
         return out;
     }
 
+    /** Where {@code grants} stand when acting on others: the role, or a higher one whose branch a grant reaches into. */
+    public static @NotNull Role standing(@NotNull Grants grants) {
+        Set<String> held = effective(grants);
+        Role[] ladder = Role.values();
+        for (int i = ladder.length - 1; i > 0; i--) {
+            Role role = ladder[i];
+            if (role.nodes().stream().allMatch(node -> matches(held, node))) return role;
+            String branch = BRANCH.get(role);
+            if (branch != null && held.stream().anyMatch(node -> reaches(node, branch))) return role;
+        }
+        return Role.PLAYER;
+    }
+
+    /** An owner acts on anyone; anyone else only on those standing below them. */
+    public static @NotNull CompletableFuture<Boolean> outranks(@NotNull UUID actor, @NotNull String actorName,
+                                                               @NotNull UUID target, @NotNull String targetName) {
+        if (owner(actor, actorName)) return CompletableFuture.completedFuture(true);
+        if (owner(target, targetName)) return CompletableFuture.completedFuture(false);
+        return grants(actor).thenCombine(grants(target), (mine, theirs) -> standing(mine).compareTo(standing(theirs)) > 0);
+    }
+
+    /** Whether {@code node} holds any of {@code tennacle.admin}: an owner's alone to hand out. */
+    public static boolean reachesAdmin(@NotNull String node) {
+        return reaches(node, ADMIN_BRANCH);
+    }
+
+    private static boolean reaches(String node, String branch) {
+        return node.startsWith(branch + ".") || matches(Set.of(node), branch);
+    }
+
     public static boolean matches(@NotNull Set<String> held, @NotNull String node) {
         if (held.contains(node) || held.contains("*")) return true;
         for (String grant : held) {
@@ -145,9 +175,16 @@ public final class Access {
     private static CompletableFuture<Grants> change(UUID player, UnaryOperator<Grants> change) {
         return backend.change(player, change).thenApply(grants -> {
             Network.bus().publish(Topics.REGRANTED, new Topics.Regranted(Network.server(), player));
+            heard(player);
+            return grants;
+        });
+    }
+
+    // listeners touch tab lists and sight: on the tick, never the storage thread
+    private static void heard(UUID player) {
+        MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
             Player online = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(player);
             if (online != null) for (Consumer<Player> listener : changed) listener.accept(online);
-            return grants;
         });
     }
 }

@@ -1,5 +1,6 @@
 package tennacle.moderation;
 
+import net.kyori.adventure.text.Component;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.builder.Command;
 import net.minestom.server.entity.Player;
@@ -37,7 +38,9 @@ public final class Mutes {
             try {
                 held(id, Moderation.store().active(id, Kind.MUTE, Moderation.now()).get(10, TimeUnit.SECONDS));
             } catch (Exception failed) {
-                LOGGER.warn("{}'s mute did not load", e.getPlayer().getUsername(), failed);
+                // fail closed like Bans: an unread mute lasts the session
+                LOGGER.error("{}'s mute did not load", e.getPlayer().getUsername(), failed);
+                e.getPlayer().kick(Component.text("Couldn't load your data. Try again in a moment."));
             }
         });
         events.addListener(PlayerDisconnectEvent.class, e -> live.remove(e.getPlayer().getUuid()));

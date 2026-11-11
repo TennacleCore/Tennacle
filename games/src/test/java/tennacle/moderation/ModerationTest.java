@@ -10,6 +10,7 @@ import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.event.EventDispatcher;
 import net.minestom.server.event.player.PlayerChatEvent;
+import net.minestom.server.network.packet.server.common.DisconnectPacket;
 import net.minestom.server.network.packet.server.play.SystemChatPacket;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -19,8 +20,12 @@ import tennacle.access.Role;
 import tennacle.games.TestWiring;
 import tennacle.net.Network;
 import tennacle.net.Topics;
+import tennacle.moderation.Punishments.Kind;
+import tennacle.moderation.Punishments.Punishment;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -114,6 +119,73 @@ class ModerationTest extends HeadlessServerTest {
             mod.player.remove();
             a.player.remove();
             b.player.remove();
+        }
+    }
+
+    @Test
+    void grantedModsPunishPlayers() {
+        FakePlayer mod = FakePlayer.connect(instance, new Pos(980.5, 65, 0.5), "GrantMod");
+        FakePlayer a = FakePlayer.connect(instance, new Pos(982.5, 65, 0.5), "GrantA");
+        try {
+            Access.grant(mod.player.getUuid(), "tennacle.moderate.*").join();
+            assertTrue(said(run(mod, "mute GrantA 1h"), "GrantA is muted for 1 hour."));
+            assertTrue(said(run(mod, "unmute GrantA"), "GrantA can chat again."));
+        } finally {
+            mod.player.remove();
+            a.player.remove();
+        }
+    }
+
+    @Test
+    void liftsNeedTheRank() {
+        FakePlayer mod = FakePlayer.connect(instance, new Pos(990.5, 65, 0.5), "LiftMod");
+        FakePlayer peer = FakePlayer.connect(instance, new Pos(992.5, 65, 0.5), "LiftPeer");
+        try {
+            Access.role(mod.player.getUuid(), Role.MOD).join();
+            Access.role(peer.player.getUuid(), Role.MOD).join();
+            long now = System.currentTimeMillis();
+            Moderation.store().add(peer.player.getUuid(), Kind.BAN, "", null, "Console", now, now + 3_600_000).join();
+            assertTrue(said(run(mod, "unban LiftPeer"), "You can't unban LiftPeer"));
+            assertTrue(Bans.refusal(peer.player.getUuid()) != null, "still banned");
+        } finally {
+            Moderation.store().lift(peer.player.getUuid(), Kind.BAN, null, "Console", System.currentTimeMillis()).join();
+            mod.player.remove();
+            peer.player.remove();
+        }
+    }
+
+    @Test
+    void anUnreadMuteTurnsAway() {
+        Punishments real = Moderation.store();
+        Moderation.store(new Punishments() {
+            @Override
+            public CompletableFuture<Punishment> add(UUID player, Kind kind, String reason, UUID by, String byName, long at, long until) {
+                return real.add(player, kind, reason, by, byName, at, until);
+            }
+
+            @Override
+            public CompletableFuture<Punishment> active(UUID player, Kind kind, long now) {
+                return CompletableFuture.failedFuture(new IllegalStateException("database down"));
+            }
+
+            @Override
+            public CompletableFuture<Punishment> lift(UUID player, Kind kind, UUID by, String byName, long now) {
+                return real.lift(player, kind, by, byName, now);
+            }
+
+            @Override
+            public CompletableFuture<List<Punishment>> history(UUID player) {
+                return real.history(player);
+            }
+        });
+        FakePlayer a = null;
+        try {
+            a = FakePlayer.connect(instance, new Pos(996.5, 65, 0.5), "UnreadMute");
+            assertTrue(a.sent(DisconnectPacket.class).stream().anyMatch(d -> PlainTextComponentSerializer.plainText()
+                    .serialize(d.message()).contains("Couldn't load your data")), "turned away, not let in unmuted");
+        } finally {
+            Moderation.store(real);
+            if (a != null) a.player.remove();
         }
     }
 

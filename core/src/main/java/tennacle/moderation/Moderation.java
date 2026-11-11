@@ -10,6 +10,7 @@ import net.minestom.server.command.CommandSender;
 import net.minestom.server.command.builder.arguments.ArgumentType;
 import net.minestom.server.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tennacle.Msg;
@@ -206,19 +207,24 @@ public final class Moderation {
 
     private static void lift(CommandSender sender, Kind kind, String name) {
         String tag = "un" + tag(kind);
-        found(sender, name, tag, target -> store.lift(target.id(), kind, id(sender), name(sender), now()).thenAccept(lifted -> {
-            if (lifted == null) {
-                Msg.err(sender, tag, Msg.v(target.name()), " isn't " + done(kind) + ".");
-                return;
-            }
-            Network.bus().publish(Topics.PUNISHED, new Topics.Punished(Network.server(), target.id(), kind.name()));
-            Msg.tag(sender, tag, Msg.v(target.name()), kind == Kind.MUTE ? " can chat again." : " can join again.");
-            Player online = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(target.id());
-            if (online != null && kind == Kind.MUTE) {
-                Mutes.held(target.id(), null);
-                Msg.ok(online, "You are no longer muted.");
-            }
+        found(sender, name, tag, target -> outranks(sender, target, tag).thenCompose(may -> {
+            if (!may) return CompletableFuture.completedFuture(null);
+            return store.lift(target.id(), kind, id(sender), name(sender), now()).thenAccept(lifted -> lifted(sender, kind, tag, target, lifted));
         }));
+    }
+
+    private static void lifted(CommandSender sender, Kind kind, String tag, Directory.Entry target, @Nullable Punishment lifted) {
+        if (lifted == null) {
+            Msg.err(sender, tag, Msg.v(target.name()), " isn't " + done(kind) + ".");
+            return;
+        }
+        Network.bus().publish(Topics.PUNISHED, new Topics.Punished(Network.server(), target.id(), kind.name()));
+        Msg.tag(sender, tag, Msg.v(target.name()), kind == Kind.MUTE ? " can chat again." : " can join again.");
+        Player online = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(target.id());
+        if (online != null && kind == Kind.MUTE) {
+            Mutes.held(target.id(), null);
+            Msg.ok(online, "You are no longer muted.");
+        }
     }
 
     private static void history(CommandSender sender, String name) {
@@ -261,14 +267,9 @@ public final class Moderation {
         return sender instanceof Player me ? me.getUsername() : "Console";
     }
 
-    // staff act only on those below them; an owner and the console on anyone
     private static CompletableFuture<Boolean> outranks(CommandSender sender, Directory.Entry target, String tag) {
-        if (!(sender instanceof Player me) || Access.owner(me)) return CompletableFuture.completedFuture(true);
-        CompletableFuture<Boolean> above = Access.owner(target.id(), target.name())
-                ? CompletableFuture.completedFuture(false)
-                : Access.grants(me.getUuid()).thenCombine(Access.grants(target.id()),
-                        (mine, theirs) -> mine.role().compareTo(theirs.role()) > 0);
-        return above.thenApply(may -> {
+        if (!(sender instanceof Player me)) return CompletableFuture.completedFuture(true);
+        return Access.outranks(me.getUuid(), me.getUsername(), target.id(), target.name()).thenApply(may -> {
             if (!may) Msg.err(sender, tag, "You can't " + tag + " ", Msg.v(target.name()), ". They're staff at your level or above.");
             return may;
         });

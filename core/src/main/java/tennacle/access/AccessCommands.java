@@ -68,10 +68,19 @@ public final class AccessCommands {
     }
 
     private static void set(CommandSender sender, String name, Role role) {
-        found(sender, name, target -> Access.role(target.id(), role).thenRun(() -> {
-            Msg.tag(sender, "role", Msg.v(target.name()), " is now " + a(role) + ".");
-            Player online = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(target.id());
-            if (online != null && online != sender) Msg.tag(online, "role", "You are now " + a(role) + ".");
+        found(sender, name, target -> above(sender, target, "role").thenCompose(may -> {
+            if (!may) return CompletableFuture.completedFuture(null);
+            return ceiling(sender).thenCompose(top -> {
+                if (top != null && role.compareTo(top) > 0) {
+                    Msg.err(sender, "role", "You can't make anyone " + a(role) + ". That's above your own.");
+                    return CompletableFuture.completedFuture(null);
+                }
+                return Access.role(target.id(), role).thenRun(() -> {
+                    Msg.tag(sender, "role", Msg.v(target.name()), " is now " + a(role) + ".");
+                    Player online = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(target.id());
+                    if (online != null && online != sender) Msg.tag(online, "role", "You are now " + a(role) + ".");
+                });
+            });
         }));
     }
 
@@ -81,7 +90,13 @@ public final class AccessCommands {
             Msg.err(sender, give ? "grant" : "revoke", Msg.v(node), " isn't a permission. They read like tennacle.build.arena.");
             return;
         }
-        found(sender, name, target -> {
+        if (give && Access.reachesAdmin(wanted) && !trusted(sender)) {
+            Msg.err(sender, "grant", Msg.v(wanted), " reaches the admin permissions. Only an owner grants those.");
+            return;
+        }
+        String tag = give ? "grant" : "revoke";
+        found(sender, name, target -> above(sender, target, tag).thenCompose(may -> {
+            if (!may) return CompletableFuture.completedFuture(null);
             if (give) {
                 return Access.grant(target.id(), wanted).thenRun(() ->
                         Msg.tag(sender, "grant", Msg.v(target.name()), " now holds ", Msg.v(wanted), "."));
@@ -95,7 +110,25 @@ public final class AccessCommands {
                 return Access.revoke(target.id(), wanted).thenRun(() ->
                         Msg.tag(sender, "revoke", Msg.v(target.name()), " no longer holds ", Msg.v(wanted), "."));
             });
+        }));
+    }
+
+    private static boolean trusted(CommandSender sender) {
+        return !(sender instanceof Player me) || Access.owner(me);
+    }
+
+    private static CompletableFuture<Boolean> above(CommandSender sender, Directory.Entry target, String tag) {
+        if (!(sender instanceof Player me)) return CompletableFuture.completedFuture(true);
+        return Access.outranks(me.getUuid(), me.getUsername(), target.id(), target.name()).thenApply(may -> {
+            if (!may) Msg.err(sender, tag, "You can't change ", Msg.v(target.name()), ". They're at your level or above.");
+            return may;
         });
+    }
+
+    // the highest role the sender may hand out; null for an owner or the console
+    private static CompletableFuture<Role> ceiling(CommandSender sender) {
+        if (trusted(sender)) return CompletableFuture.completedFuture(null);
+        return Access.grants(((Player) sender).getUuid()).thenApply(Access::standing);
     }
 
     // the player the name means, online or anyone who has joined

@@ -101,7 +101,9 @@ class CommandsTest extends HeadlessServerTest {
             a.sent.clear();
             Access.grant(a.player.getUuid(), "tennacle.staff.brokentool").get(5, TimeUnit.SECONDS);
             assertTrue(Commands.visible(a.player, "brokentool"), "a grant shows it");
-            assertFalse(a.sent(DeclareCommandsPacket.class).isEmpty(), "and the command list is sent again");
+            MinecraftServer.getSchedulerManager().processTick();
+            MinecraftServer.getSchedulerManager().processTickEnd();
+            assertFalse(a.sent(DeclareCommandsPacket.class).isEmpty(), "and the command list is sent again, on the tick");
         } finally {
             Access.everyone(Set.of("tennacle.staff.*"));
             a.player.remove();
