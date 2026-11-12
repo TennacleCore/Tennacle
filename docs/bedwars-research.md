@@ -1033,9 +1033,13 @@ that were not air. Packets that seemed to fit a 6-tick delay all arrived late in
   nearer: an L of three, fewer where a cell is already wool. A straight throw leaves a bridge two wide, a
   diagonal one steps between two and three, and a vertical throw builds a column three blocks a level.
 - **Start and end**: the first wool is the egg's position one tick past the spawn PACKET, laid about 6 ticks after
-  it; the packet itself already carries one step of flight (its y sits a throw's first rise over the eyes, 13 of
-  13 throws, cap 2026-09-28), so the bridge begins two steps, about 3 blocks, from the thrower, 7 ticks after the
-  use. Wool keeps going down for about 4 ticks after
+  it; the packet itself already carries one step of flight: its velocity is 1.485 along the look less 0.03 down.
+  It sits two thirds of the 1.5 launch step past the eye, eye + 1.000 x look, with no vanilla 0.1 drop and no
+  0.16 side offset (cap 2026-11-11, 20 still throws in a probe, sneaking straight up and down exact to the 1/32
+  wire grid; 6 still throws in the 2026-09-27/28 proxy logs read 0.97 to 1.04). Hypixel's Bed Wars snowballs follow
+  the same shape at a 1.8 launch: 1.2 past the eye, a step already flown (11 throws); its pearls are vanilla. So the
+  bridge begins about 2.5 blocks from the eye, 6 to 7 ticks after the use. Plain eggs on Hypixel are uncaptured.
+  Ours since 2026-11-11 (Tennacle 49c92d5). Wool keeps going down for about 4 ticks after
   the egg is removed. A full flight lays 34 to 37 blocks, about 80 wool.
 - **Sound**: `mob.chicken.plop` at volume 1, pitch 1.0, at each laid block's corner.
 - **Ours** (2026-09-28, `BridgeEgg` over `games.map.Structures`): Polyp's own egg flies; from the next tick a
