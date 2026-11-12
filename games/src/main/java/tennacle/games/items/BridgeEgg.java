@@ -45,6 +45,8 @@ public final class BridgeEgg implements GameModule {
     /** The wool starts at the egg's position this many ticks past its spawn. */
     public static final StateKey<Integer> START = StateKey.of("bridge-egg.start", Codec.INT, 1);
 
+    private static final double SPAWN_STEP = 2.0 / 3.0;
+
     static final Sound BLOCK = Sound.sound(SoundEvent.ENTITY_CHICKEN_EGG, Sound.Source.MASTER, 1f, 1f);
 
     private Game game;
@@ -73,10 +75,15 @@ public final class BridgeEgg implements GameModule {
                 e.setCancelled(true);
                 return;
             }
-            // captured: no spread, and announced a tick into its flight (9 of 9 straight down: (0, -1.515, 0) from the feet)
+            // captured: no spread, announced a tick into its flight, and two thirds of the launch step past the eye
+            // with no vanilla drop or side offset (2026-11-11: eye + 1.000 x look, still and sneaking, up and down;
+            // Hypixel's snowballs sit the same two thirds of their 1.8 step out)
             ResolvedFlight flight = e.resolvedFlight();
             Vec aim = thrower.getPosition().direction().mul(flight.speed());
-            e.setSpawnPos(e.spawnPos().add(aim));
+            Point origin = e.snapshot().spawnPos() != null ? e.snapshot().spawnPos()
+                    : thrower.getPosition().add(0, thrower.getEyeHeight(), 0);
+            Point spawn = origin.add(aim.mul(SPAWN_STEP));
+            e.setSpawnPos(new Pos(spawn.x(), spawn.y(), spawn.z()));
             e.setVelocity(new Vec(aim.x() * flight.horizontalDrag(), aim.y() * flight.verticalDrag() - flight.gravity(),
                     aim.z() * flight.horizontalDrag()));
             e.projectile().setLaunchTickStep(false);

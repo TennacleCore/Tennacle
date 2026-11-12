@@ -204,9 +204,11 @@ class StructuresTest extends HeadlessServerTest {
                     .withSpawnPos(from).withConfig(Vanilla18.projectiles()));
             assertNotNull(egg, "the egg flies");
             try {
-                assertEquals(7.0, egg.getPosition().x(), 0.04, "announced a step in");
+                assertEquals(6.5, egg.getPosition().x(), 0.04, "announced two thirds of a step in");
+                assertEquals(70.0, egg.getPosition().y(), 0.04, "no vanilla drop");
+                assertEquals(5.5, egg.getPosition().z(), 0.04, "no side offset");
                 ticks(game, 8); // the harness never moves it: it sits on the spawn
-                assertEquals(Block.AIR, game.shard().getBlock(new BlockVec(7, 68, 5)), "nothing under the spawn");
+                assertEquals(Block.AIR, game.shard().getBlock(new BlockVec(6, 68, 5)), "nothing under the spawn");
                 egg.teleport(new Pos(8.5, 70, 5.5)).join();
                 ticks(game, 6);
                 assertEquals(Block.AIR, game.shard().getBlock(new BlockVec(5, 68, 5)), "nor the throw");
@@ -217,7 +219,7 @@ class StructuresTest extends HeadlessServerTest {
         });
     }
 
-    /** Captured 2026-10-19: Hypixel's egg goes exactly where the thrower looks, 9 of 9 straight down. */
+    /** Captured: Hypixel's egg goes exactly where the thrower looks, and appears one block along it (2026-11-11). */
     @Test
     void aBridgeEggFliesStraight() {
         round("EggD", (game, fa, fb) -> {
@@ -230,7 +232,7 @@ class StructuresTest extends HeadlessServerTest {
                 assertEquals(0, egg.getVelocity().x(), 1e-9, "no spread across");
                 assertEquals(0, egg.getVelocity().z(), 1e-9);
                 assertTrue(egg.getVelocity().y() < 0, "straight down");
-                assertEquals(70.02, egg.getPosition().y(), 0.04, "a step under the eye");
+                assertEquals(70.62, egg.getPosition().y(), 0.04, "one block under the eye");
             } finally {
                 egg.remove();
             }
@@ -262,7 +264,7 @@ class StructuresTest extends HeadlessServerTest {
         });
     }
 
-    /** The egg moved by hand the way the server moves it: the first wool lands two steps out (captured, both servers). */
+    /** The egg moved by hand the way the server moves it: the first wool is a step past the spawn, two blocks out. */
     @Test
     void theFirstWoolSitsTwoStepsOut() {
         round("EggC", (game, fa, fb) -> {
