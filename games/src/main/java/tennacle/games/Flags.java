@@ -12,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The registered {@link Flag}s, and which of them each mode offers. Registering defines a flag; {@link #offer}
- * puts it on a mode's menu, in the order the mode lists them. The app defines one: {@code preset}, the copied
- * version of a game - its rules and its look together, by platform name. A mode offers none until it lists them.
+ * puts it on a mode's menu, in the order the mode lists them. The app defines {@code preset}, the copied
+ * version of a game - its rules and its look together, by platform name; a mode registers its own. A mode offers none until it lists them.
  */
 public final class Flags {
 

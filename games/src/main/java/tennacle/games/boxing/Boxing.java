@@ -20,6 +20,10 @@ import tennacle.games.Presets;
 import tennacle.boot.Mechanics;
 import tennacle.Msg;
 import tennacle.games.Flags;
+import tennacle.games.Flag;
+import tennacle.games.Options;
+import io.github.term4.grotto.state.Scope;
+import org.jetbrains.annotations.NotNull;
 import tennacle.games.Match;
 import tennacle.games.Hits;
 import tennacle.games.Matches;
@@ -65,7 +69,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Boxing: Speed II, zero damage, first to the hit target wins. The whole gamemode IS ledger state - hits,
+ * Boxing: Speed I, zero damage, first to the hit target wins. The whole gamemode IS ledger state - hits,
  * sprint (w-tap) hits, and combos live at the seats, the scoreboard displays them live, and Stats flushes
  * career totals to the vault at the end. Gameplay lives in {@link Rules}, boards in {@link Boards},
  * end screens in {@link Ends}.
@@ -100,9 +104,10 @@ public final class Boxing {
                     .decoration(TextDecoration.ITALIC, false))
             .with(DataComponents.ENCHANTMENTS, new EnchantmentList(Map.of(
                     Enchantment.SHARPNESS, 10, Enchantment.UNBREAKING, 10))));
-    // Speed II rides the kit: a player reads it as part of the gloves
+    // Speed rides the kit: a player reads it as part of the gloves
     private static final Kit KIT = Kit.of("boxing").item("sword", 0, SWORD)
-            .layouts((g, p) -> KitLayouts.of(p, "boxing")).effect(PotionEffect.SPEED, 1);
+            .layouts((g, p) -> KitLayouts.of(p, "boxing"))
+            .effect(PotionEffect.SPEED, (g, seat) -> g.rules().resolve(Scope.GAME, Rules.SPEED) ? 0 : -1, Rules.SPEED);
 
     private Boxing() {}
 
@@ -147,7 +152,16 @@ public final class Boxing {
                 .play("duels_boxing_duel", 1)
                 .build();
         Duels.mode(boxing);
-        Flags.offer(boxing, "preset");
+        Flags.register(new Flag() {
+            @Override public @NotNull String name() { return "ns"; }
+            @Override public @NotNull StateKey<?> requires() { return Rules.SPEED; }
+            @Override public @NotNull String description() { return "no Speed"; }
+            @Override public void apply(@NotNull Mode mode, @NotNull String value, @NotNull Options.Builder into) {
+                if (!value.equals("true")) throw new IllegalArgumentException("-ns takes no value.");
+                into.rule(Rules.SPEED, false);
+            }
+        });
+        Flags.offer(boxing, "preset", "ns");
         Careers.card("boxing", new Careers.Card("Boxing", List.of(CAREER_HITS, CAREER_SPRINT, CAREER_COMBO), List.of(
                 Careers.Card.count("Hits", 0), new Careers.Row("W-Taps", v -> wtap(v[0], v[1])),
                 Careers.Card.count("Best Combo", 2))));
