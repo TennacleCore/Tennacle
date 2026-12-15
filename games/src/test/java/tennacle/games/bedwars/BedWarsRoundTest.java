@@ -611,12 +611,15 @@ class BedWarsRoundTest extends HeadlessServerTest {
             game.shard().setBlock(ladder, hung);
             var rule = MinecraftServer.getBlockManager().getBlockPlacementRule(hung);
             assertNotNull(rule, "the fork's ladder rule is registered here");
-            // the client's dig packet: the shard's routing breaks the block and runs the physics behind it
-            MinecraftServer.getGlobalEventHandler().call(new net.minestom.server.event.player.PlayerPacketEvent(a.player,
-                    new net.minestom.server.network.packet.client.play.ClientPlayerActionPacket(
-                            net.minestom.server.network.packet.client.play.ClientPlayerActionPacket.Status.FINISHED_DIGGING, wall, BlockFace.TOP, 0)));
-            long landed = game.tick() + 2; // the routing relays the dig onto the shard's clock
-            tickUntil(game, "the dig lands", () -> game.tick() >= landed);
+            // the client's dig: the shard's routing breaks the block and runs the physics behind it
+            for (var status : List.of(net.minestom.server.network.packet.client.play.ClientPlayerActionPacket.Status.STARTED_DIGGING,
+                    net.minestom.server.network.packet.client.play.ClientPlayerActionPacket.Status.FINISHED_DIGGING)) {
+                MinecraftServer.getGlobalEventHandler().call(new net.minestom.server.event.player.PlayerPacketEvent(a.player,
+                        new net.minestom.server.network.packet.client.play.ClientPlayerActionPacket(status, wall, BlockFace.TOP, 0)));
+            }
+            // a finish short of the server's count lands late: wool by hand, off the ground, is 120 ticks
+            long landed = game.tick() + 150;
+            tickUntil(game, "the dig lands", () -> game.shard().getBlock(wall).isAir() || game.tick() >= landed);
             assertTrue(game.shard().getBlock(wall).isAir(), "the wall went; chat " + plain(a));
             assertTrue(game.shard().getBlock(ladder).isAir(), "and the ladder with it, no drop and no throw");
         } finally {

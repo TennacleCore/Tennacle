@@ -30,6 +30,7 @@ public final class TestWiring {
         // nothing answers a support-loss update with the block unchanged, and a ladder would never fall
         org.everbuild.blocksandstuff.blocks.BlockPlacementRuleRegistrations.registerDefault();
         // the harness boots mechanics without the systems Mechanics.install() adds
+        io.github.term4.polyp.mechanics.blocks.BlocksSystem.install(tennacle.boot.Mechanics.polyp);
         tennacle.boot.Mechanics.containers = io.github.term4.polyp.mechanics.containers.ContainerSystem.install(
                 tennacle.boot.Mechanics.polyp, io.github.term4.polyp.presets.vanilla18.Containers.config());
         tennacle.boot.Mechanics.mobs = io.github.term4.polyp.mechanics.mobs.MobsSystem.install(
