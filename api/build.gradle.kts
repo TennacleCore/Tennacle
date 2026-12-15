@@ -7,11 +7,11 @@ description = "The public API: read-only JSON over the database, for players' ow
 dependencies {
     implementation(project(":postgres"))
     implementation(project(":redis"))
-    runtimeOnly("org.tinylog:tinylog-api:2.8.0")
-    runtimeOnly("org.tinylog:tinylog-impl:2.8.0")
-    runtimeOnly("org.tinylog:slf4j-tinylog:2.8.0")
+    runtimeOnly("org.tinylog:tinylog-api:2.8.1")
+    runtimeOnly("org.tinylog:tinylog-impl:2.8.1")
+    runtimeOnly("org.tinylog:slf4j-tinylog:2.8.1")
 
-    testImplementation("io.zonky.test:embedded-postgres:2.1.0")
+    testImplementation("io.zonky.test:embedded-postgres:2.2.3")
 }
 
 application {

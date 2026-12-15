@@ -8,5 +8,5 @@ dependencies {
     api(project(":core"))
     implementation("redis.clients:jedis:5.2.0")
 
-    testImplementation("com.github.fppt:jedis-mock:1.1.4") // a Redis speaking server in the test JVM
+    testImplementation("com.github.fppt:jedis-mock:1.1.11") // a Redis speaking server in the test JVM
 }

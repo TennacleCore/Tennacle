@@ -25,9 +25,9 @@ subprojects {
         "testImplementation"("org.junit.jupiter:junit-jupiter-api:$junitVersion")
         "testRuntimeOnly"("org.junit.jupiter:junit-jupiter-engine:$junitVersion")
         "testRuntimeOnly"("org.junit.platform:junit-platform-launcher:$junitVersion")
-        "testRuntimeOnly"("org.tinylog:tinylog-api:2.8.0")
-        "testRuntimeOnly"("org.tinylog:tinylog-impl:2.8.0")
-        "testRuntimeOnly"("org.tinylog:slf4j-tinylog:2.8.0")
+        "testRuntimeOnly"("org.tinylog:tinylog-api:2.8.1")
+        "testRuntimeOnly"("org.tinylog:tinylog-impl:2.8.1")
+        "testRuntimeOnly"("org.tinylog:slf4j-tinylog:2.8.1")
     }
 
     tasks.withType<Test>().configureEach {
