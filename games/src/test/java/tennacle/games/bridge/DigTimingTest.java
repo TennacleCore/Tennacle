@@ -101,10 +101,10 @@ class DigTimingTest extends HeadlessServerTest {
             red.sent.clear();
             digging.run(game, red, at);
             // a short finish waits out the server's count: 24 ticks off the ground in this harness
-            for (int i = 0; i < 30 && !game.shard().getBlock(at).isAir(); i++) ticks(game, 1);
+            for (int i = 0; i < 30 && !game.shard().getBlock(at).air(); i++) ticks(game, 1);
             ticks(game, 2);
             assertFalse(chat(red).stream().anyMatch(l -> l.contains("can't break")), name + ": " + chat(red));
-            assertEquals(breaks, game.shard().getBlock(at).isAir(), name + " breaks");
+            assertEquals(breaks, game.shard().getBlock(at).air(), name + " breaks");
             game.decide(Outcome.draw(), 1);
         } finally {
             MinecraftServer.getGlobalEventHandler().removeChild(routing);
