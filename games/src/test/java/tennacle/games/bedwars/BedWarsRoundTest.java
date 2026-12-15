@@ -616,10 +616,9 @@ class BedWarsRoundTest extends HeadlessServerTest {
                     net.minestom.server.network.packet.client.play.ClientPlayerActionPacket.Status.FINISHED_DIGGING)) {
                 MinecraftServer.getGlobalEventHandler().call(new net.minestom.server.event.player.PlayerPacketEvent(a.player,
                         new net.minestom.server.network.packet.client.play.ClientPlayerActionPacket(status, wall, BlockFace.TOP, 0)));
+                // wool by hand, off the ground, is 120 ticks of the world's clock, which only an instance tick runs
+                for (int i = 0; i < 120; i++) game.instance().tick(System.currentTimeMillis());
             }
-            // a finish short of the server's count lands late: wool by hand, off the ground, is 120 ticks
-            long landed = game.tick() + 150;
-            tickUntil(game, "the dig lands", () -> game.shard().getBlock(wall).isAir() || game.tick() >= landed);
             assertTrue(game.shard().getBlock(wall).isAir(), "the wall went; chat " + plain(a));
             assertTrue(game.shard().getBlock(ladder).isAir(), "and the ladder with it, no drop and no throw");
         } finally {

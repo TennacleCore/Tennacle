@@ -10,10 +10,13 @@ import net.minestom.server.MinecraftServer;
 import net.minestom.server.component.DataComponents;
 import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.Pos;
+import net.minestom.server.entity.Player;
 import net.minestom.server.entity.PlayerHand;
 import net.minestom.server.event.Event;
+import net.minestom.server.event.EventDispatcher;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.player.PlayerPacketEvent;
+import net.minestom.server.event.player.PlayerTickEvent;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.block.BlockFace;
 import net.minestom.server.item.ItemStack;
@@ -61,9 +64,13 @@ class DigTimingTest extends HeadlessServerTest {
         send(p, new ClientPlayerActionPacket(status, at, BlockFace.TOP, 0));
     }
 
+    // the harness ticks no players, and the server's late finish rides the player tick
     private static void ticks(Game game, int n) {
-        long until = game.tick() + n;
-        BridgeRoundTest.tickUntil(game, n + " ticks", () -> game.tick() >= until);
+        for (int i = 0; i < n; i++) {
+            long until = game.tick() + 1;
+            BridgeRoundTest.tickUntil(game, "a tick", () -> game.tick() >= until);
+            for (Player p : game.instance().getPlayers()) EventDispatcher.call(new PlayerTickEvent(p));
+        }
     }
 
     private interface Digging {
@@ -94,8 +101,7 @@ class DigTimingTest extends HeadlessServerTest {
             red.sent.clear();
             digging.run(game, red, at);
             // a short finish waits out the server's count: 24 ticks off the ground in this harness
-            long until = game.tick() + 30;
-            BridgeRoundTest.tickUntil(game, name + " settles", () -> game.shard().getBlock(at).isAir() || game.tick() >= until);
+            for (int i = 0; i < 30 && !game.shard().getBlock(at).isAir(); i++) ticks(game, 1);
             ticks(game, 2);
             assertFalse(chat(red).stream().anyMatch(l -> l.contains("can't break")), name + ": " + chat(red));
             assertEquals(breaks, game.shard().getBlock(at).isAir(), name + " breaks");
