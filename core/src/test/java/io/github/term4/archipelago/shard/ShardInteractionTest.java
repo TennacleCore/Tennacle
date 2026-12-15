@@ -13,7 +13,6 @@ import net.minestom.server.event.player.PlayerPacketEvent;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.block.BlockFace;
 import net.minestom.server.network.packet.client.play.ClientPlayerBlockPlacementPacket;
-import org.everbuild.blocksandstuff.blocks.behavior.DoorOpenRule;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -28,8 +27,7 @@ class ShardInteractionTest extends HeadlessServerTest {
     @BeforeAll
     static void mechanics() {
         MechanicsBoot.ensure();
-        MinecraftServer.getBlockManager().registerHandler(Block.OAK_DOOR.key().asString(),
-                () -> new DoorOpenRule(Block.OAK_DOOR));
+        tennacle.boot.Mechanics.blockUses();
     }
 
     @Test

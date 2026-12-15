@@ -548,7 +548,7 @@ class BedWarsRoundTest extends HeadlessServerTest {
             EventDispatcher.call(taken);
             assertTrue(taken.isCancelled(), "the module takes the whole bed itself");
             assertFalse(Beds.stands(game, bTeam), "allowed, the dragon takes it");
-            assertTrue(game.shard().getBlock(bBed).isAir());
+            assertTrue(game.shard().getBlock(bBed).air());
             assertTrue(lines(b, "Dragon").stream().anyMatch(l -> l.contains("was destroyed by")), "named as the taker: " + lines(b, "Dragon"));
         } finally {
             if (dragon != null) dragon.remove();
@@ -619,8 +619,8 @@ class BedWarsRoundTest extends HeadlessServerTest {
                 // wool by hand, off the ground, is 120 ticks of the world's clock, which only an instance tick runs
                 for (int i = 0; i < 120; i++) game.instance().tick(System.currentTimeMillis());
             }
-            assertTrue(game.shard().getBlock(wall).isAir(), "the wall went; chat " + plain(a));
-            assertTrue(game.shard().getBlock(ladder).isAir(), "and the ladder with it, no drop and no throw");
+            assertTrue(game.shard().getBlock(wall).air(), "the wall went; chat " + plain(a));
+            assertTrue(game.shard().getBlock(ladder).air(), "and the ladder with it, no drop and no throw");
         } finally {
             MinecraftServer.getGlobalEventHandler().removeChild(routing);
             if (game.status() == Game.Status.OPEN) game.end(Outcome.aborted());

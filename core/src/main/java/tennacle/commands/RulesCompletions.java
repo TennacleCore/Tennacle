@@ -53,10 +53,12 @@ public final class RulesCompletions {
             if (game == null) return;
             String lead = context.get(key);
             String[] words = context.get(value);
-            // the words before the one under the cursor; the listing prints "id = value", so a lone = is skipped
-            List<String> done = new ArrayList<>(words == null ? List.of() : Arrays.asList(words).subList(0, words.length - 1));
-            done.removeIf("="::equals);
             String partial = Completions.partial(suggestion);
+            // the words before the one under the cursor (a trailing space leaves no word for it); the listing
+            // prints "id = value", so a lone = is skipped
+            List<String> done = new ArrayList<>(words == null ? List.of() : Arrays.asList(words));
+            if (!partial.isEmpty() && !done.isEmpty()) done.removeLast();
+            done.removeIf(w -> w.isEmpty() || w.equals("="));
             List<String> out;
             if (lead.equals("paths")) {
                 out = paths(game, String.join("/", done), partial);

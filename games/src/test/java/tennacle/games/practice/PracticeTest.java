@@ -19,7 +19,7 @@ import net.minestom.server.event.EventDispatcher;
 import net.minestom.server.event.EventListener;
 import net.minestom.server.event.player.PlayerUseItemEvent;
 import net.minestom.server.instance.block.Block;
-import net.minestom.server.network.packet.server.play.EntityAnimationPacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import io.github.term4.grotto.vault.MemoryVault;
@@ -282,7 +282,7 @@ class PracticeTest extends HeadlessServerTest {
             EventDispatcher.call(new PlayerUseItemEvent(p.player, PlayerHand.MAIN, p.player.getItemInMainHand(), 0));
             long[] swungAt = {-1};
             ticks(game, () -> {
-                if (swungAt[0] < 0 && p.sent(EntityAnimationPacket.class).stream().anyMatch(a -> a.entityId() == bot.getEntityId())) {
+                if (swungAt[0] < 0 && p.sent(SwingAnimationPacket.class).stream().anyMatch(a -> a.entityId() == bot.getEntityId())) {
                     swungAt[0] = game.tick();
                 }
                 return hitAt[0] >= 0 && swungAt[0] >= 0;

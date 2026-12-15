@@ -30,6 +30,7 @@ import tennacle.glue.ReplayBridge;
 import tennacle.glue.ShardBridge;
 
 import java.util.List;
+import net.minestom.server.network.packet.server.play.data.VecDelta;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -122,11 +123,11 @@ class SlowMoWireTest extends HeadlessServerTest {
                 for (SendablePacket sp : List.copyOf(viewer.sent)) {
                     var pk = SendablePacket.extractServerPacket(ConnectionState.PLAY, sp);
                     if (pk instanceof EntityPositionPacket p && p.entityId() == id) {
-                        anchor = anchor.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        anchor = anchor.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                         clientPos = anchor;
                         line.append(" rel");
                     } else if (pk instanceof EntityPositionAndRotationPacket p && p.entityId() == id) {
-                        anchor = anchor.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        anchor = anchor.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                         clientPos = anchor;
                         line.append(" relrot");
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
@@ -134,7 +135,7 @@ class SlowMoWireTest extends HeadlessServerTest {
                         clientPos = anchor;
                         line.append(" TELEPORT");
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        anchor = new Pos(p.position().x(), p.position().y(), p.position().z());
+                        anchor = new Pos(p.position().endPosition().x(), p.position().endPosition().y(), p.position().endPosition().z());
                         clientPos = anchor;
                         line.append(" SYNC");
                     } else if (pk instanceof EntityVelocityPacket p && p.entityId() == id) {
@@ -230,19 +231,19 @@ class SlowMoWireTest extends HeadlessServerTest {
                         clientVel = p.velocity();
                         legacyVy = p.velocity().y();
                     } else if (pk instanceof EntityPositionPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
-                        legacyY += p.deltaY() / 4096.0;
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
+                        legacyY += lin(p.delta()).deltaY() / 4096.0;
                     } else if (pk instanceof EntityPositionAndRotationPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
-                        legacyY += p.deltaY() / 4096.0;
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
+                        legacyY += lin(p.delta()).deltaY() / 4096.0;
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                         clientPos = p.position().asPos();
                         legacyY = p.position().y();
                         legacyImpactY = p.position().y();
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        clientPos = p.position().asPos();
-                        legacyY = p.position().y();
-                        legacyImpactY = p.position().y();
+                        clientPos = p.position().endPosition().asPos();
+                        legacyY = p.position().endPosition().y();
+                        legacyImpactY = p.position().endPosition().y();
                     } else if (pk instanceof DestroyEntitiesPacket p && p.entityIds().contains(id)) {
                         despawnAtZ = clientPos.z();
                         despawnLegacyY = legacyY;
@@ -399,7 +400,7 @@ class SlowMoWireTest extends HeadlessServerTest {
                     var pk = SendablePacket.extractServerPacket(ConnectionState.PLAY, sp);
                     Pos at = null;
                     if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        at = new Pos(p.position().x(), p.position().y(), p.position().z());
+                        at = new Pos(p.position().endPosition().x(), p.position().endPosition().y(), p.position().endPosition().z());
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                         at = p.position().asPos();
                     }
@@ -428,5 +429,9 @@ class SlowMoWireTest extends HeadlessServerTest {
             pb.halt();
             viewer.player.remove();
         }
+    }
+
+    private static VecDelta.Linear lin(VecDelta delta) {
+        return (VecDelta.Linear) delta;
     }
 }

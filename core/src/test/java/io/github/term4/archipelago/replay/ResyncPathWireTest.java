@@ -31,6 +31,7 @@ import tennacle.glue.ShardBridge;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minestom.server.network.packet.server.play.data.VecDelta;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -203,8 +204,8 @@ class ResyncPathWireTest extends HeadlessServerTest {
                         maxJump = Math.max(maxJump, clientPos.distance(p.position().asPos()));
                         clientPos = p.position().asPos();
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        maxJump = Math.max(maxJump, clientPos.distance(p.position().asPos()));
-                        clientPos = p.position().asPos();
+                        maxJump = Math.max(maxJump, clientPos.distance(p.position().endPosition().asPos()));
+                        clientPos = p.position().endPosition().asPos();
                     }
                 }
                 viewer.sent.clear();
@@ -280,12 +281,12 @@ class ResyncPathWireTest extends HeadlessServerTest {
                     if (pk instanceof EntityVelocityPacket p && p.entityId() == id
                             && p.velocity().length() > 1.0e-3) movers++;
                     if (pk instanceof EntityPositionSyncPacket r && r.entityId() == id) {
-                        if (new Pos(r.position().x(), r.position().y(), r.position().z())
+                        if (new Pos(r.position().endPosition().x(), r.position().endPosition().y(), r.position().endPosition().z())
                                 .distance(held) < 1.0e-6) holds++;
                         else movers++;
                     }
                     if (pk instanceof EntityPositionPacket m && m.entityId() == id
-                            && (m.deltaX() != 0 || m.deltaY() != 0 || m.deltaZ() != 0)) movers++;
+                            && (lin(m.delta()).deltaX() != 0 || lin(m.delta()).deltaY() != 0 || lin(m.delta()).deltaZ() != 0)) movers++;
                 }
                 viewer.sent.clear();
             }
@@ -441,7 +442,7 @@ class ResyncPathWireTest extends HeadlessServerTest {
                         if (pk instanceof EntityVelocityPacket p && p.entityId() == id) {
                             clientVel = p.velocity();
                         } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                            clientPos = new Pos(p.position().x(), p.position().y(), p.position().z());
+                            clientPos = new Pos(p.position().endPosition().x(), p.position().endPosition().y(), p.position().endPosition().z());
                         } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                             clientPos = new Pos(p.position().x(), p.position().y(), p.position().z());
                         }
@@ -698,18 +699,18 @@ class ResyncPathWireTest extends HeadlessServerTest {
                         vel = p.velocity();
                     } else if (pk instanceof net.minestom.server.network.packet.server.play.EntityPositionPacket p
                             && p.entityId() == id) {
-                        anchorX += p.deltaX() / 4096.0; anchorY += p.deltaY() / 4096.0; anchorZ += p.deltaZ() / 4096.0;
+                        anchorX += lin(p.delta()).deltaX() / 4096.0; anchorY += lin(p.delta()).deltaY() / 4096.0; anchorZ += lin(p.delta()).deltaZ() / 4096.0;
                         client = new Pos(anchorX, anchorY, anchorZ);
                     } else if (pk instanceof net.minestom.server.network.packet.server.play.EntityPositionAndRotationPacket p
                             && p.entityId() == id) {
-                        anchorX += p.deltaX() / 4096.0; anchorY += p.deltaY() / 4096.0; anchorZ += p.deltaZ() / 4096.0;
+                        anchorX += lin(p.delta()).deltaX() / 4096.0; anchorY += lin(p.delta()).deltaY() / 4096.0; anchorZ += lin(p.delta()).deltaZ() / 4096.0;
                         client = new Pos(anchorX, anchorY, anchorZ);
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                         anchorX = p.position().x(); anchorY = p.position().y(); anchorZ = p.position().z();
                         client = p.position().asPos();
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        anchorX = p.position().x(); anchorY = p.position().y(); anchorZ = p.position().z();
-                        client = p.position().asPos();
+                        anchorX = p.position().endPosition().x(); anchorY = p.position().endPosition().y(); anchorZ = p.position().endPosition().z();
+                        client = p.position().endPosition().asPos();
                     }
                 }
                 viewer.sent.clear();
@@ -738,5 +739,9 @@ class ResyncPathWireTest extends HeadlessServerTest {
             pb.halt();
             viewer.player.remove();
         }
+    }
+
+    private static VecDelta.Linear lin(VecDelta delta) {
+        return (VecDelta.Linear) delta;
     }
 }

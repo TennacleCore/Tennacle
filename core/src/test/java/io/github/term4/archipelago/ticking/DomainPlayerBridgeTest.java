@@ -108,7 +108,7 @@ class DomainPlayerBridgeTest extends HeadlessServerTest {
             AtomicReference<Double> seen = new AtomicReference<>();
             node.addListener(DomainTickEvent.class, e -> {
                 if (e.domain() != domain || e.tick() != armed.get()) return;
-                player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId()));
+                player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId(), player.getPosition()));
                 player.addPacketToQueue(new ClientPlayerPositionPacket(new Vec(0.5, 70.42, 0.5), (byte) 0));
             });
             MinecraftServer.getGlobalEventHandler().addChild(node);
@@ -141,7 +141,7 @@ class DomainPlayerBridgeTest extends HeadlessServerTest {
             node.addListener(DomainTickEvent.class, e -> {
                 if (e.domain() != domain || armed.get() < 0) return;
                 if (e.tick() == armed.get()) {
-                    player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId()));
+                    player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId(), player.getPosition()));
                     for (int i = 1; i < cap * 2; i++) {
                         player.addPacketToQueue(new ClientPlayerPositionPacket(new Vec(0.5, 70 + i * 0.001, 0.5), (byte) 0));
                     }

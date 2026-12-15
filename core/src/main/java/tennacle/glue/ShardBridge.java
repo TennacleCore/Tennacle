@@ -35,8 +35,8 @@ public final class ShardBridge {
         // Polyp's WorldSounds emits the break fx off the break event a routed dig fires too; the default would double it
         Shard.breakFx((breaker, shard, pos, broken) -> {});
         // door/gate/cake handlers read+write the clicker's shard, not the base map
-        org.everbuild.blocksandstuff.blocks.util.InteractionWorlds.setResolver(interaction ->
-                interaction.getPlayer().getTag(MechanicsWorld.ENTITY_TAG) instanceof Shard s
+        org.everbuild.blocksandstuff.blocks.util.InteractionWorlds.setResolver((player, instance) ->
+                player.getTag(MechanicsWorld.ENTITY_TAG) instanceof Shard s
                         ? new io.github.term4.archipelago.shard.ShardBlockView(s) : null);
         // gravity blocks fall as Polyp's 1.8 entity into the world behind the rule's view; a routed placement's own
         // rule reads a staging view, not the shard's

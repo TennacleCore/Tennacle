@@ -16,6 +16,7 @@ subprojects {
     repositories {
         mavenCentral()
         mavenLocal() // polyp + friends when the sibling checkouts are absent (and the local blocksandstuff fork)
+        maven("https://mvn.everbuild.org/public") // twaddle, under blocksandstuff
     }
 
     val junitVersion = "6.1.3"

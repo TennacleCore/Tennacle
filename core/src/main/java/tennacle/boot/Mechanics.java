@@ -35,6 +35,11 @@ import io.github.term4.polyp.entity.FallingBlockEntity;
 import io.github.term4.polyp.vri.Vri;
 import io.github.term4.polyp.world.MechanicsWorld;
 import net.minestom.server.entity.Player;
+import org.everbuild.blocksandstuff.blocks.behavior.BlockUseRuleKt;
+import org.everbuild.blocksandstuff.blocks.behavior.DoorRuleKt;
+import org.everbuild.blocksandstuff.blocks.behavior.FenceGateRuleKt;
+import org.everbuild.blocksandstuff.blocks.behavior.TrapdoorRuleKt;
+import org.everbuild.twaddle.stacked_behaviour_block.ruleset.BlockRuleset;
 
 /**
  * The mechanics half of the playground: the profile, every polyp system, and the archipelago bridges.
@@ -80,9 +85,13 @@ public final class Mechanics {
      * and the wooden doors, trapdoors and fence gates a hand opens. The shard routing resolves each by key.
      */
     public static void blockUses() {
-        var vanilla = org.everbuild.blocksandstuff.blocks.group.VanillaBlockBehaviour.INSTANCE;
-        org.everbuild.blocksandstuff.blocks.BlockBehaviorRuleRegistrations.register(vanilla.getBEDS(), vanilla.getCONTAINERS(),
-                vanilla.getWOODEN_DOORS(), vanilla.getTRAPDOOR(), vanilla.getFENCE_GATE());
+        BlockRuleset.Companion.applyRulesAsDefault(BlockRuleset.build(rules -> {
+            DoorRuleKt.addDoors(rules);
+            TrapdoorRuleKt.addTrapdoors(rules);
+            FenceGateRuleKt.addFenceGates(rules);
+            BlockUseRuleKt.addBedUses(rules);
+            BlockUseRuleKt.addContainerUses(rules);
+        }));
     }
 
     public static void install() {

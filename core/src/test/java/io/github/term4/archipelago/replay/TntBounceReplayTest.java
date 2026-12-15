@@ -29,6 +29,7 @@ import tennacle.glue.ReplayBridge;
 import tennacle.glue.ShardBridge;
 
 import java.util.List;
+import net.minestom.server.network.packet.server.play.data.VecDelta;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -114,16 +115,16 @@ class TntBounceReplayTest extends HeadlessServerTest {
                         clientVel = p.velocity(); // blocks/tick on the wire
                         wirePackets++;
                     } else if (pk instanceof EntityPositionPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                     } else if (pk instanceof EntityPositionAndRotationPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                         maxCorrection = Math.max(maxCorrection, clientPos.distance(p.position().asPos()));
                         clientPos = p.position().asPos();
                         wirePackets++;
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        maxCorrection = Math.max(maxCorrection, clientPos.distance(p.position().asPos()));
-                        clientPos = p.position().asPos();
+                        maxCorrection = Math.max(maxCorrection, clientPos.distance(p.position().endPosition().asPos()));
+                        clientPos = p.position().endPosition().asPos();
                         wirePackets++;
                     }
                 }
@@ -308,13 +309,13 @@ class TntBounceReplayTest extends HeadlessServerTest {
                         clientVel = p.velocity();
                         if (p.velocity().length() > 1.0e-3) moving++;
                     } else if (pk instanceof EntityPositionPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                     } else if (pk instanceof EntityPositionAndRotationPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                         clientPos = p.position().asPos();
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        clientPos = p.position().asPos();
+                        clientPos = p.position().endPosition().asPos();
                     }
                 }
                 viewer.sent.clear();
@@ -389,18 +390,18 @@ class TntBounceReplayTest extends HeadlessServerTest {
                     if (pk instanceof EntityVelocityPacket p && p.entityId() == id) {
                         clientVel = p.velocity();
                     } else if (pk instanceof EntityPositionPacket p && p.entityId() == id) {
-                        anchor = anchor.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        anchor = anchor.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                         clientPos = anchor;
                     } else if (pk instanceof EntityPositionAndRotationPacket p && p.entityId() == id) {
-                        anchor = anchor.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        anchor = anchor.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                         clientPos = anchor;
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                         maxCorrection = Math.max(maxCorrection, clientPos.distance(p.position().asPos()));
                         anchor = p.position().asPos();
                         clientPos = anchor;
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        maxCorrection = Math.max(maxCorrection, clientPos.distance(p.position().asPos()));
-                        anchor = p.position().asPos();
+                        maxCorrection = Math.max(maxCorrection, clientPos.distance(p.position().endPosition().asPos()));
+                        anchor = p.position().endPosition().asPos();
                         clientPos = anchor;
                     }
                 }
@@ -468,5 +469,9 @@ class TntBounceReplayTest extends HeadlessServerTest {
             pb.halt();
             domain.retire();
         }
+    }
+
+    private static VecDelta.Linear lin(VecDelta delta) {
+        return (VecDelta.Linear) delta;
     }
 }

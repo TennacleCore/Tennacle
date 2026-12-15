@@ -19,8 +19,6 @@ import net.minestom.server.instance.block.BlockFace;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import net.minestom.server.network.packet.client.play.ClientPlayerBlockPlacementPacket;
-import org.everbuild.blocksandstuff.blocks.BlockBehaviorRuleRegistrations;
-import org.everbuild.blocksandstuff.blocks.group.VanillaBlockBehaviour;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +34,7 @@ class ChestClickTest extends HeadlessServerTest {
     @BeforeAll
     static void mechanics() {
         MechanicsBoot.ensure();
-        BlockBehaviorRuleRegistrations.register(VanillaBlockBehaviour.INSTANCE.getCONTAINERS());
+        tennacle.boot.Mechanics.blockUses();
     }
 
     @Test

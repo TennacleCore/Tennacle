@@ -138,8 +138,8 @@ class SpongeTest extends HeadlessServerTest {
             ticks(game, 40);
             assertEquals(Block.AIR, game.shard().getBlock(p), "the sponge is done");
             ticks(game, 60);
-            assertTrue(game.shard().getBlock(east).isAir(), "the run past the cube dried up: " + game.shard().getBlock(east));
-            assertTrue(game.shard().getBlock(west).isAir(), "both ways: " + game.shard().getBlock(west));
+            assertTrue(game.shard().getBlock(east).air(), "the run past the cube dried up: " + game.shard().getBlock(east));
+            assertTrue(game.shard().getBlock(west).air(), "both ways: " + game.shard().getBlock(west));
         });
     }
 
