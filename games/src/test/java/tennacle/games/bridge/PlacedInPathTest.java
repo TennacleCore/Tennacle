@@ -42,7 +42,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Placements and digs replayed from the MineMen blocks capture, 2026-12-15. */
+/** Placements and digs replayed from the MineMen blocks captures, 2026-12-15 and 2026-12-16. */
 class PlacedInPathTest extends HeadlessServerTest {
 
     private static final BlockVec AT = new BlockVec(-3, 65, 0);
@@ -94,7 +94,11 @@ class PlacedInPathTest extends HeadlessServerTest {
     }
 
     private static void round(String name, Play play) {
-        Game game = Matches.launch(Matches.mode("bridge"), Matches.platformFor(null), BridgeRoundTest.fixture());
+        round(name, null, play);
+    }
+
+    private static void round(String name, String platform, Play play) {
+        Game game = Matches.launch(Matches.mode("bridge"), Matches.platformFor(platform), BridgeRoundTest.fixture());
         FakePlayer red = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), name + "R");
         FakePlayer blue = FakePlayer.connect(instance, new Pos(2.5, 65, 0.5), name + "B");
         EventNode<Event> routing = Shard.blockRouting();
@@ -158,6 +162,30 @@ class PlacedInPathTest extends HeadlessServerTest {
             assertTrue(game.shard().getBlock(AT).air());
             assertEquals(0, runner.sent(PlayerPositionAndLookPacket.class).size());
         });
+    }
+
+    /** Digs the map block underfoot and falls into the hole only this client sees. */
+    private static void refusedUnderfoot(String name, String platform, boolean back) {
+        round(name, platform, (game, red, blue) -> {
+            BlockVec floor = AT.sub(0, 1, 0);
+            Block map = game.shard().getBlock(floor);
+            Pos on = new Pos(-2.5, 65, 0.5), in = new Pos(-2.5, 64.9216, 0.5);
+            stand(red, on);
+            send(red, new ClientPlayerActionPacket(ClientPlayerActionPacket.Status.STARTED_DIGGING, floor, BlockFace.TOP, 0), flying());
+            ticks(game, 60);
+            send(red, new ClientPlayerActionPacket(ClientPlayerActionPacket.Status.FINISHED_DIGGING, floor, BlockFace.TOP, 0));
+            move(red, in, false);
+            ticks(game, 1);
+            assertEquals(map, game.shard().getBlock(floor), "the map block stands");
+            assertTrue(red.player.getPosition().samePoint(back ? on : in), name + ": " + red.player.getPosition());
+            assertEquals(back ? 1 : 0, red.sent(PlayerPositionAndLookPacket.class).size(), name + " pull-backs");
+        });
+    }
+
+    @Test
+    void aRefusedBreak() {
+        refusedUnderfoot("RefMmc", "minemen", false);
+        refusedUnderfoot("RefHyp", "hypixel", true);
     }
 
     @Test
