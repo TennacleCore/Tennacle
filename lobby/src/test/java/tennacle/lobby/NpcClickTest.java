@@ -42,15 +42,15 @@ class NpcClickTest extends HeadlessServerTest {
     }
 
     @Test
-    void theLineShowsOverTheHead() {
+    void theQueueCountsAsPlayers() {
         Mode mode = Matches.mode("boxing");
         FakePlayer p = FakePlayer.connect(instance, new Pos(0.5, 65, 3.5), "NpcLine");
         try {
             String before = countOver(mode.banner());
-            assertFalse(before.contains("Queuing"), before);
+            assertEquals("0 Players", before);
             assertNull(Queues.enqueue(p.player, mode.plays().keySet().iterator().next(), null, null, "Again"));
             MinecraftServer.getSchedulerManager().processTick();
-            assertEquals(before + "  1 Queuing", countOver(mode.banner()));
+            assertEquals("1 Player", countOver(mode.banner()));
             Queues.leave(p.player);
             MinecraftServer.getSchedulerManager().processTick();
             assertEquals(before, countOver(mode.banner()));
