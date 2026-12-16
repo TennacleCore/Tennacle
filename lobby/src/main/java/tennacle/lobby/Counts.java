@@ -94,6 +94,13 @@ public final class Counts {
         return sum;
     }
 
+    /** Everyone on their way into a game of {@code mode}: in its line, or seated before the start. */
+    public static int queuing(@NotNull Mode mode) {
+        int sum = waiting(mode);
+        for (String id : mode.plays().keySet()) sum += queued(id);
+        return sum;
+    }
+
     public static int queued(@NotNull String id) {
         return Queues.queued(id);
     }

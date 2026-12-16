@@ -207,7 +207,7 @@ public final class PlayerMenu {
         Entry entry = Entry.of(Material.COMPARATOR).name("Rules").text("Change whose rules the duel uses.")
                 .line(theme.prose("Options:"));
         for (String preset : presets()) {
-            String label = preset.isEmpty() ? "House" : Character.toUpperCase(preset.charAt(0)) + preset.substring(1);
+            String label = preset.isEmpty() ? "Tennacle" : Character.toUpperCase(preset.charAt(0)) + preset.substring(1);
             entry.line(preset.equals(current) ? theme.good("➠ " + label)
                     : theme.prose("   ").append(Component.text(label, NamedTextColor.WHITE)));
         }

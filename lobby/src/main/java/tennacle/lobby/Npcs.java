@@ -25,7 +25,7 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
- * The people who start games: one per kind of game a lobby hosts, under its name and how many play it. A click
+ * The people who start games: one per kind of game a lobby hosts, under its name, how many play it and how many wait to. A click
  * opens the game's menu, never a game. Until the lobbies have maps of their own they stand in a row before the spawn.
  */
 public final class Npcs {
@@ -88,11 +88,14 @@ public final class Npcs {
     }
 
     private static Component playing(Spec spec) {
-        int sum = 0;
+        int playing = 0, queuing = 0;
         for (String name : Matches.modes()) {
             Mode mode = Matches.mode(name);
-            if (mode != null && spec.hosts().test(mode)) sum += Counts.playing(mode);
+            if (mode == null || !spec.hosts().test(mode)) continue;
+            playing += Counts.playing(mode);
+            queuing += Counts.queuing(mode);
         }
-        return Component.text(sum + (sum == 1 ? " Player" : " Players"), NamedTextColor.YELLOW, TextDecoration.BOLD);
+        Component line = Component.text(playing + (playing == 1 ? " Player" : " Players"), NamedTextColor.YELLOW, TextDecoration.BOLD);
+        return queuing == 0 ? line : line.append(Component.text("  " + queuing + " Queuing", NamedTextColor.GREEN));
     }
 }

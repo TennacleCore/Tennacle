@@ -1,5 +1,11 @@
 package tennacle.games.boxing;
 
+import io.github.term4.polyp.api.event.attack.AttackAppliedEvent;
+import java.util.concurrent.atomic.AtomicBoolean;
+import io.github.term4.polyp.mechanics.attack.AttackSnapshot;
+import io.github.term4.polyp.mechanics.attack.AttackSystem;
+import net.minestom.server.event.EventListener;
+import tennacle.games.Match;
 import tennacle.games.Matches;
 import tennacle.games.Ruleset;
 import tennacle.games.TestWiring;
@@ -29,9 +35,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A score ending eliminates nobody, so the losing side has to fall on the decision or it stands there hittable. */
 class BoxingEndTest extends HeadlessServerTest {
 
+    private static AttackSystem attacks;
+
     @BeforeAll
     static void wire() {
         TestWiring.ensure(instance);
+        attacks = TestWiring.attacks();
     }
 
     // the game clock runs off the scheduler, so anything on an alarm needs ticks pumped at it
@@ -49,6 +58,19 @@ class BoxingEndTest extends HeadlessServerTest {
         return Game.of(p.player);
     }
 
+    private static boolean lands(FakePlayer attacker, FakePlayer target) {
+        AtomicBoolean hit = new AtomicBoolean();
+        var listener = EventListener.builder(AttackAppliedEvent.class).handler(e -> hit.set(true)).build();
+        MinecraftServer.getGlobalEventHandler().addListener(listener);
+        try {
+            target.player.teleport(attacker.player.getPosition().add(1, 0, 0)).join();
+            attacks.apply(new AttackSnapshot(attacker.player, target.player, null));
+        } finally {
+            MinecraftServer.getGlobalEventHandler().removeListener(listener);
+        }
+        return hit.get();
+    }
+
     @Test
     void reachingTheHitTargetDropsTheLoser() throws InterruptedException {
         FakePlayer a = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "BoxWin");
@@ -62,12 +84,18 @@ class BoxingEndTest extends HeadlessServerTest {
             // a long linger keeps the game open past the ghosting, so the teardown cannot race the assertions
             Matches.modify(game, Ruleset.named("linger").rule("flow.end.linger", "200"));
 
+            Game live = game;
+            awaitTicking("GO", () -> Match.live(live));
+            assertTrue(lands(a, b), "a fair hit lands");
             Slot seat = game.roster().slotOf(a.player);
             assertNotNull(seat);
             game.state().set(Scope.slot(seat.index()), Boxing.HITS, game.rules().resolve(seat, Score.TARGET));
             Game decided = game;
             awaitTicking("the score decided it", () -> decided.decided() != null);
             awaitTicking("the loser goes down", () -> b.player.isFlying());
+            assertFalse(decided.isGhost(b.player), "still a body for the fall");
+            assertFalse(lands(a, b), "the winner hits a body that is down");
+            assertFalse(lands(b, a), "the loser swings back");
             awaitTicking("and ghosts out of the fight", () -> decided.isGhost(b.player));
             assertFalse(a.player.isFlying(), "the winner stays on their feet");
         } finally {

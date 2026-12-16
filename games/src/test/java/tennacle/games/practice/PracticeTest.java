@@ -20,7 +20,6 @@ import net.minestom.server.event.EventListener;
 import net.minestom.server.event.player.PlayerUseItemEvent;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.network.packet.server.play.EntityAnimationPacket;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import io.github.term4.grotto.vault.MemoryVault;
@@ -42,17 +41,11 @@ class PracticeTest extends HeadlessServerTest {
 
     private static AttackSystem attacks;
 
-    // the harness installs no attack system; this one detects nothing, so only the bot's swings go through it
     @BeforeAll
     static void wire() {
         PlayerPrefs.vault(MemoryVault::new);
         TestWiring.ensure(instance);
-        attacks = AttackSystem.install(Mechanics.polyp, (node, sink) -> {});
-    }
-
-    @AfterAll
-    static void unwire() {
-        Mechanics.polyp.uninstall(attacks.node());
+        attacks = TestWiring.attacks();
     }
 
     @Test

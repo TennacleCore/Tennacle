@@ -67,4 +67,12 @@ public final class TestWiring {
         LobbyCommands.register();
         Parties.cues(GameSounds::lobby);
     }
+
+    /** The attack system, with no detection: only what a test hands it goes through. */
+    public static synchronized io.github.term4.polyp.mechanics.attack.AttackSystem attacks() {
+        var polyp = tennacle.boot.Mechanics.polyp;
+        var installed = polyp.module(io.github.term4.polyp.mechanics.attack.AttackSystem.class);
+        return installed != null ? installed
+                : io.github.term4.polyp.mechanics.attack.AttackSystem.install(polyp, (node, sink) -> {});
+    }
 }

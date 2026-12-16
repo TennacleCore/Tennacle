@@ -24,7 +24,10 @@ import io.github.term4.grotto.state.StateKey;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+import io.github.term4.polyp.api.event.attack.PreAttackEvent;
 import io.github.term4.polyp.api.event.damage.DamageAppliedEvent;
+import io.github.term4.polyp.api.event.damage.DamageEvent;
+import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.MetadataDef;
 import net.minestom.server.network.packet.server.play.EntityMetaDataPacket;
@@ -64,6 +67,13 @@ public final class Presentation implements GameModule {
             // the eliminated wait as the dead do: a whole body in the wait's kit, not the corpse's armor (the user)
             game.body().fresh(p);
             Spectators.ghostKit(game, p);
+        });
+        // down, not yet a ghost; the settling hit is past both by the time it fells anyone
+        game.on(PreAttackEvent.class, PreAttackEvent::attacker, e -> {
+            if (down(e.attacker()) || down(e.target())) e.cancel();
+        });
+        game.on(DamageEvent.class, DamageEvent::target, e -> {
+            if (down(e.target())) e.cancel();
         });
         LastStanding standing = game.module(LastStanding.class);
         if (standing != null) standing.onOut((g, seat, player, cause) -> out(g, seat, player, cause));
@@ -150,6 +160,15 @@ public final class Presentation implements GameModule {
             Deaths.cue(game, player, cause.by());
             fall(game, player);
         }
+    }
+
+    private boolean down(@Nullable Entity body) {
+        return body instanceof Player p && fallen.contains(p.getUuid());
+    }
+
+    @Override
+    public void onUnghost(@NotNull Game game, @NotNull Player player) {
+        fallen.remove(player.getUuid());
     }
 
     /** The loser goes down: the death pose, then the ghosting. Once per player - a decision follows an elimination. */
