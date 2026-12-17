@@ -4,6 +4,7 @@ import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.damage.DamageSnapshot;
 import io.github.term4.polyp.mechanics.damage.DamageSystem;
 import io.github.term4.polyp.mechanics.damage.types.projectile.ProjectileDamage;
+import io.github.term4.polyp.platform.player.PacketDelay;
 import io.github.term4.polyp.platform.player.PolypPlayer;
 import io.github.term4.polyp.util.tick.TickContext;
 import io.github.term4.polyp.util.tick.TickPhase;
@@ -20,7 +21,9 @@ import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import tennacle.glue.ShardBridge;
 import tennacle.glue.ShardBridge;
 
 import java.util.List;
@@ -41,6 +44,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DomainTickBridgeTest extends HeadlessServerTest {
 
     private record Pass(String thread, boolean owned) {}
+
+    @BeforeAll
+    static void bridge() {
+        ShardBridge.install();
+    }
 
     @Test
     void mmTickWorkFollowsTheShardOntoItsClock() {
@@ -84,6 +92,38 @@ class DomainTickBridgeTest extends HeadlessServerTest {
             drop.remove();
             player.remove();
             // Polyp's, not Minestom's default: later tests in this JVM need the real player type
+            MinecraftServer.getConnectionManager().setPlayerProvider(
+                    (conn, profile) -> Polyp.getInstance().playerFactory.apply(conn, profile));
+            domain.retire();
+        }
+    }
+
+    @Test
+    void aNextTickDelayFollowsTheShardsClock() {
+        MinecraftServer.getConnectionManager().setPlayerProvider(PolypPlayer::new);
+        ExecutionDomain domain = ExecutionDomain.create();
+        ShardManager shards = new ShardManager();
+        Shard shard = shards.create(instance, "nexttick", domain);
+        FakePlayer fake = FakePlayer.connect(instance, new Pos(0.5, 70, 0.5), "NextTick");
+        PolypPlayer player = (PolypPlayer) fake.player;
+        var health = net.minestom.server.network.packet.server.play.UpdateHealthPacket.class;
+        int[] seen = {-1, -1};
+        try {
+            shard.join(player);
+            await("the shard's clock owns the player", () -> MechanicsWorld.externalTick(player) >= 0);
+            domain.execute(() -> {
+                player.packetDelay(PacketDelay.NEXT_PACKET.nextTick());
+                int before = fake.sent(health).size();
+                player.sendPacket(new net.minestom.server.network.packet.server.play.UpdateHealthPacket(13f, 20, 5f));
+                seen[0] = fake.sent(health).size() - before;
+                domain.execute(() -> seen[1] = fake.sent(health).size() - before); // runs next tick, after its start
+            });
+            await("the next tick ran", () -> seen[1] >= 0);
+            assertEquals(0, seen[0], "held through its own tick");
+            assertTrue(seen[1] >= 1, "gone by the next one");
+        } finally {
+            player.remove();
+            shards.destroy(shard);
             MinecraftServer.getConnectionManager().setPlayerProvider(
                     (conn, profile) -> Polyp.getInstance().playerFactory.apply(conn, profile));
             domain.retire();
