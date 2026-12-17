@@ -10,8 +10,13 @@ import tennacle.games.sumo.Sumo;
 
 import io.github.term4.archipelago.shard.ShardManager;
 import io.github.term4.archipelago.testsupport.MechanicsBoot;
+import io.github.term4.polyp.platform.player.PacketDelay;
+import io.github.term4.polyp.platform.player.PolypPlayer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.instance.InstanceContainer;
+import net.minestom.server.network.player.GameProfile;
+import net.minestom.server.network.player.PlayerConnection;
+import org.jetbrains.annotations.Nullable;
 
 /** One wiring for every game test in the shared headless server - installs are not re-runnable. The lobby's is
  *  {@code LobbyWiring}, over this one. */
@@ -26,6 +31,7 @@ public final class TestWiring {
         wired = true;
         tennacle.access.Access.everyone(java.util.Set.of("tennacle.staff.*")); // the tests drive the dev tools too
         tennacle.boot.Mechanics.polyp = MechanicsBoot.ensure();
+        tennacle.boot.Mechanics.polyp.playerFactory = Undelayed::new;
         // the fork's placement rules before the fluid wrappers, as Mechanics.install orders them: a wrapper over
         // nothing answers a support-loss update with the block unchanged, and a ladder would never fall
         org.everbuild.blocksandstuff.blocks.BlockPlacementRuleRegistrations.registerDefault();
@@ -66,6 +72,16 @@ public final class TestWiring {
         tennacle.games.bedwars.BedWars.install();
         LobbyCommands.register();
         Parties.cues(GameSounds::lobby);
+    }
+
+    /** A fake client never answers, so a preset's packet delay would hold all it is sent; Polyp tests the delay. */
+    private static final class Undelayed extends PolypPlayer {
+        private Undelayed(PlayerConnection connection, GameProfile profile) {
+            super(connection, profile);
+        }
+
+        @Override
+        public void packetDelay(@Nullable PacketDelay delay) {}
     }
 
     /** The attack system, with no detection: only what a test hands it goes through. */
