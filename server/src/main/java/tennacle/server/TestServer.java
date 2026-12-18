@@ -1,6 +1,8 @@
 package tennacle.server;
 
 import tennacle.api.ApiCommand;
+import tennacle.games.trial.DelayTrial;
+import tennacle.storage.FileVoteStore;
 import tennacle.lobby.menus.MainMenu;
 import io.github.term4.archipelago.Storage;
 import io.github.term4.archipelago.Viewers;
@@ -229,6 +231,7 @@ public final class TestServer {
         SocialModule.install();
         GamesModule.install(world, Playground.SPAWN, shards,
                 new GamesModule.Data(stores.vault(), stores.stats(), stores.matches(), replays, stores.replays(), gameSecret(data)));
+        DelayTrial.install(new FileVoteStore(data.resolve("votes")));
         LobbyModule.install(world);
         MainMenu.catalog(stores.catalog());
         MinecraftServer.getGlobalEventHandler().addListener(PlayerDisconnectEvent.class,
