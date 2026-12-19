@@ -97,6 +97,7 @@ public final class Matches {
             "minemen", Platform.of("minemen"), "scrims", Platform.of("scrims"), "hypixel", Platform.of("hypixel")));
     // live modifiers by game id - pruned as games end
     private static final Map<String, Ruleset> modifiers = new ConcurrentHashMap<>();
+    private static final List<Consumer<Game>> edits = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static Grotto grotto;
     private static InstanceContainer lobby;
     private static Pos lobbySpawn;
@@ -392,6 +393,12 @@ public final class Matches {
             }
             throw e;
         }
+        edits.forEach(edit -> edit.accept(game));
+    }
+
+    /** Runs after a {@link #modify} or {@link #unset} lands; a launch's own {@link Options} are no edit. */
+    public static void onEdit(@NotNull Consumer<Game> edit) {
+        edits.add(edit);
     }
 
     /**
@@ -414,6 +421,7 @@ public final class Matches {
         StateKey<?> key = game.type().supportedRules().get(id);
         if (key != null) game.state().unset(scope, key);
         fold(game);
+        edits.forEach(edit -> edit.accept(game));
         return true;
     }
 

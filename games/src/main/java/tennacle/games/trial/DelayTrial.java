@@ -3,6 +3,14 @@ package tennacle.games.trial;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.event.GameLaunchEvent;
 import io.github.term4.grotto.event.SeatChangeEvent;
+import io.github.term4.polyp.MechanicsKeys;
+import io.github.term4.polyp.config.FieldValue;
+import io.github.term4.polyp.config.KeySet;
+import io.github.term4.polyp.mechanics.damage.DamageSnapshot;
+import io.github.term4.polyp.mechanics.damage.DamageSystem;
+import io.github.term4.polyp.mechanics.damage.types.melee.MeleeDamage;
+import io.github.term4.polyp.platform.player.PacketDelay;
+import io.github.term4.polyp.platform.player.PlayerConfig;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.builder.arguments.ArgumentType;
 import net.minestom.server.command.builder.suggestion.SuggestionEntry;
@@ -12,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tennacle.Msg;
+import tennacle.boot.Mechanics;
 import tennacle.commands.AppCommand;
 import tennacle.commands.Commands;
 import tennacle.games.Matches;
@@ -40,7 +49,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * A blind test of Hypixel's packet delay (2026-12-17): each Hypixel-preset game runs one setup, drawn without telling
- * anyone, and its players {@code /vote yes|no} during the game or for two minutes after. {@code /votes} reads the results.
+ * anyone, and its players {@code /vote yes|no} during the game or for two minutes after. {@code /votes} reads the results,
+ * {@code /delay} a game's setup; a game whose rules are changed takes no more votes.
  * Temporary: removing it is this package, {@link VoteStore} with its file store, and the install line in TestServer.
  */
 public final class DelayTrial {
@@ -79,6 +89,7 @@ public final class DelayTrial {
         final String mode;
         final Set<UUID> seated = ConcurrentHashMap.newKeySet();
         volatile long ended;
+        volatile boolean edited;
 
         Entry(Arm arm, String mode) {
             this.arm = arm;
@@ -104,25 +115,34 @@ public final class DelayTrial {
     private DelayTrial() {}
 
     public static void install(@NotNull VoteStore votes) {
+        open(votes);
+        MinecraftServer.getGlobalEventHandler().addListener(GameLaunchEvent.class, e -> {
+            if (Matches.mechanicsNameOf(e.game()).startsWith("hypixel")) enter(e.game(), draw());
+        });
+    }
+
+    /** The votes and commands, with no game entered. */
+    static void open(VoteStore votes) {
         store = votes;
         votes.all(NAME).thenAccept(VOTES::addAll).exceptionally(t -> {
             LOGGER.error("could not read the trial's votes", t);
             return null;
         });
-        MinecraftServer.getGlobalEventHandler()
-                .addListener(GameLaunchEvent.class, e -> assign(e.game()))
-                .addListener(SeatChangeEvent.class, e -> {
-                    Entry entry = ENTRIES.get(e.game().id());
-                    if (entry != null && e.taken()) entry.seated.add(e.player().getUuid());
-                });
+        MinecraftServer.getGlobalEventHandler().addListener(SeatChangeEvent.class, e -> {
+            Entry entry = ENTRIES.get(e.game().id());
+            if (entry != null && e.taken()) entry.seated.add(e.player().getUuid());
+        });
         Matches.grotto().onGameEnd((game, outcome) -> ended(game));
+        Matches.onEdit(game -> {
+            Entry entry = ENTRIES.get(game.id());
+            if (entry != null) entry.edited = true;
+        });
         registerVote();
         registerVotes();
+        registerDelay();
     }
 
-    private static void assign(Game game) {
-        if (!Matches.mechanicsNameOf(game).startsWith("hypixel")) return;
-        Arm arm = draw();
+    static void enter(Game game, Arm arm) {
         if (arm.rules != null) {
             try {
                 Matches.modify(game, arm.rules);
@@ -153,6 +173,7 @@ public final class DelayTrial {
         entry.ended = System.currentTimeMillis();
         long now = entry.ended;
         ENTRIES.values().removeIf(e -> !e.open(now));
+        if (entry.edited) return;
         for (UUID id : entry.seated) {
             Player p = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(id);
             if (p == null) continue;
@@ -192,6 +213,10 @@ public final class DelayTrial {
             Msg.fail(p, "That game isn't part of the test.");
             return;
         }
+        if (entry.edited) {
+            Msg.fail(p, "That game's rules were changed, so it takes no votes.");
+            return;
+        }
         if (!entry.open(now)) {
             Msg.fail(p, "Voting on that game has closed.");
             return;
@@ -223,6 +248,39 @@ public final class DelayTrial {
             else ofPlayer(sender, word);
         }, what);
         Commands.register(votes);
+    }
+
+    private static void registerDelay() {
+        AppCommand delay = Commands.staff("delay", "The packet delay the game you're in or watching runs.")
+                .usage("/delay", "its setup and both settings");
+        delay.setDefaultExecutor((sender, ctx) -> {
+            if (!(sender instanceof Player p)) return;
+            Game playing = Game.of(p);
+            Game game = playing != null ? playing : Matches.grotto().spectating(p);
+            if (game == null) {
+                Msg.fail(p, "You're not in a game or watching one.");
+                return;
+            }
+            Entry entry = ENTRIES.get(game.id());
+            Msg.tag(p, "delay", entry == null ? "Not part of the vote."
+                    : entry.edited ? "Started as " + entry.arm.label + ", then its rules were changed. Voting is off."
+                    : entry.arm.label + ", drawn for the vote.");
+            PlayerConfig config = Mechanics.polyp.profiles().resolve(p, MechanicsKeys.PLAYER);
+            PacketDelay all = config == null ? null
+                    : FieldValue.resolve(config.packetDelay, new PlayerConfig.PlayerContext(p));
+            DamageSystem damage = Mechanics.polyp.module(DamageSystem.class);
+            PacketDelay hits = damage == null ? null : damage.holdFor(DamageSnapshot.of(p, MeleeDamage.INSTANCE));
+            Msg.tag(p, "delay", "All your packets (player/packetDelay): ", Msg.v(describe(all)));
+            Msg.tag(p, "delay", "Hits on you (damage/hitHold): ", Msg.v(describe(hits)));
+        });
+        Commands.register(delay);
+    }
+
+    private static String describe(@Nullable PacketDelay delay) {
+        if (delay == null || delay.holdsNothing()) return "off";
+        return delay.rule().name().toLowerCase(Locale.ROOT)
+                + (delay.timeoutMs() == PacketDelay.NEXT_TICK ? ", until the next tick" : ", up to " + delay.timeoutMs() + " ms")
+                + (delay.packets() instanceof KeySet.Listed listed ? ", " + listed : "");
     }
 
     private record Tally(int yes, int no, @Nullable Vote last) {
