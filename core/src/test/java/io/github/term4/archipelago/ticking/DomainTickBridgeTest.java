@@ -111,6 +111,7 @@ class DomainTickBridgeTest extends HeadlessServerTest {
         try {
             shard.join(player);
             await("the shard's clock owns the player", () -> MechanicsWorld.externalTick(player) >= 0);
+            await("and ticks them", () -> domain.metrics().entityCount() > 0);
             domain.execute(() -> {
                 player.packetDelay(PacketDelay.NEXT_PACKET.nextTick());
                 int before = fake.sent(health).size();
