@@ -1,7 +1,7 @@
 package tennacle.dev;
 
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.player.PlayerPacketEvent;
 import net.minestom.server.event.player.PlayerPacketOutEvent;
@@ -175,7 +175,7 @@ public final class LagSimulator {
     // half the interpret budget: the live stream the client is still sending needs the other half, or the
     // bounded inbound queue fills and the player is kicked
     private static int releaseBudget() {
-        return Math.max(1, ServerFlag.PLAYER_PACKET_PER_TICK / 2);
+        return Math.max(1, ServerProperties.PLAYER_PACKET_PER_TICK.get() / 2);
     }
 
     /** Registers both packet listeners and starts the two release clocks. Call once after {@code MinecraftServer.init}. */

@@ -12,7 +12,7 @@ import io.github.term4.grotto.roster.Slot;
 import io.github.term4.grotto.state.StateKey;
 import io.github.term4.polyp.mechanics.knockback.KnockbackSystem;
 import net.kyori.adventure.sound.Sound;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.codec.Codec;
 import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.Point;
@@ -152,7 +152,7 @@ public final class PopupTower implements GameModule {
             if (game.isGhost(member) || !member.getBoundingBox().intersectBox(member.getPosition().sub(cell), FULL)) continue;
             Pos look = member.getPosition();
             Vec push = look.direction().mul(-0.5).add(0, 0.2, 0);
-            knockback.deliver(member, push.mul(ServerFlag.SERVER_TICKS_PER_SECOND));
+            knockback.deliver(member, push.mul(ServerProperties.SERVER_TICKS_PER_SECOND.get()));
         }
     }
 

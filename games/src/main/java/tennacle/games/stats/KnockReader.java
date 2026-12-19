@@ -7,7 +7,7 @@ import io.github.term4.polyp.api.event.knockback.KnockbackAppliedEvent;
 import io.github.term4.polyp.item.Enchants;
 import io.github.term4.polyp.mechanics.attribute.catalog.enchant.Knockback;
 import io.github.term4.polyp.tracking.SprintTracker;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityType;
@@ -123,7 +123,7 @@ public final class KnockReader {
         int boost = victim.getEffectLevel(PotionEffect.JUMP_BOOST);
         double jump = JUMP_RISE + (boost < 0 ? 0 : (boost + 1) * 0.1);
         double h = Math.hypot(e.velocity().x(), e.velocity().z());
-        watches.put(victim.getUuid(), new Watch(e.snapshot().source(), e.velocity().y() / ServerFlag.SERVER_TICKS_PER_SECOND, jump,
+        watches.put(victim.getUuid(), new Watch(e.snapshot().source(), e.velocity().y() / ServerProperties.SERVER_TICKS_PER_SECOND.get(), jump,
                 h > 0 ? e.velocity().x() / h : 0, h > 0 ? e.velocity().z() / h : 0, game.tick()));
     }
 

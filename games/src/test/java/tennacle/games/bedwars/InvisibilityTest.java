@@ -95,8 +95,7 @@ class InvisibilityTest extends HeadlessServerTest {
             services.damage().apply(DamageSnapshot.of(a, MeleeDamage.INSTANCE).withSource(b).withAmount(3f));
             assertFalse(a.hasEffect(PotionEffect.INVISIBILITY), "an enemy's hit that lands breaks it");
             // a held hit waits for each of them to speak
-            for (Player p : List.of(a, b)) p.addPacketToQueue(new net.minestom.server.network.packet.client.play.ClientAnimationPacket(
-                    net.minestom.server.entity.PlayerHand.MAIN));
+            for (Player p : List.of(a, b)) p.addPacketToQueue(new net.minestom.server.network.packet.client.play.ClientPunchPacket());
             assertTrue(chat(fa).contains("You took damage and lost your invisibility!"), chat(fa).toString());
             assertTrue(fb.sent(TeamsPacket.class).stream().anyMatch(t -> !t.teamName().endsWith("-")
                     && t.action() instanceof TeamsPacket.AddEntitiesToTeamAction add && add.entities().contains(a.getUsername())),

@@ -3,7 +3,7 @@ package tennacle.dev;
 import io.github.term4.archipelago.testsupport.FakePlayer;
 import io.github.term4.archipelago.testsupport.HeadlessServerTest;
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Player;
@@ -52,7 +52,7 @@ class LagSimulatorTest extends HeadlessServerTest {
     }
 
     private static int budget() {
-        return Math.max(1, ServerFlag.PLAYER_PACKET_PER_TICK / 2);
+        return Math.max(1, ServerProperties.PLAYER_PACKET_PER_TICK.get() / 2);
     }
 
     private static PlayerPacketEvent move(Player player, int i) {

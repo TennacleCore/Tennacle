@@ -63,7 +63,7 @@ class PlacedInPathTest extends HeadlessServerTest {
 
     private static void stand(FakePlayer p, Pos at) {
         p.player.teleport(at).join();
-        send(p, new ClientTeleportConfirmPacket(p.player.getLastSentTeleportId()));
+        send(p, new ClientTeleportConfirmPacket(p.player.getLastSentTeleportId(), p.player.getPosition()));
         p.sent.clear();
     }
 

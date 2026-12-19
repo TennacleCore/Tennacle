@@ -11,7 +11,7 @@ import net.minestom.server.MinecraftServer;
 import io.github.term4.archipelago.event.ticking.DomainTickEvent;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.Event;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.network.packet.client.play.ClientPlayerPositionPacket;
@@ -135,7 +135,7 @@ class DomainPlayerBridgeTest extends HeadlessServerTest {
             Shard shard = new Shard(instance, domain);
             shard.join(player);
             admitted(player, domain);
-            int cap = ServerFlag.PLAYER_PACKET_PER_TICK;
+            int cap = ServerProperties.PLAYER_PACKET_PER_TICK.get();
             AtomicLong armed = new AtomicLong(-1);
             AtomicReference<Double> after = new AtomicReference<>();
             node.addListener(DomainTickEvent.class, e -> {

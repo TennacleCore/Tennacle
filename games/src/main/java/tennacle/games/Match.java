@@ -193,7 +193,7 @@ public final class Match {
     /** Title times in GAME ticks, stretched to wall clock so a rate-scaled game's titles track its beats. */
     public static Title.Times times(@NotNull Game game, int fadeIn, int stay, int fadeOut) {
         int rate = game.tickRate();
-        if (rate == net.minestom.server.ServerFlag.SERVER_TICKS_PER_SECOND) return Titles.times(fadeIn, stay, fadeOut);
+        if (rate == net.minestom.server.property.ServerProperties.SERVER_TICKS_PER_SECOND.get()) return Titles.times(fadeIn, stay, fadeOut);
         double ms = 1000.0 / rate;
         return Title.Times.times(java.time.Duration.ofMillis(Math.round(fadeIn * ms)),
                 java.time.Duration.ofMillis(Math.round(stay * ms)),
