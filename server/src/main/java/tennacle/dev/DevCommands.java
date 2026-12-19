@@ -282,7 +282,7 @@ public final class DevCommands {
             }
         }, net.minestom.server.timer.TaskSchedule.immediate(), net.minestom.server.timer.TaskSchedule.tick(1));
 
-        // /shorts: A/B the byte-exact Animatium velocity vs the lossy LpVec3 (take a >2 b/t knockback to compare)
+        // /shorts: A/B velocity_shorts (a mod's byte-exact velocity) vs the lossy LpVec3 (take a >2 b/t knockback to compare)
         AppCommand shortsCmd = Commands.staff("shorts", "A/B byte-exact velocity shorts against the lossy vector.");
         shortsCmd.setDefaultExecutor((sender, ctx) -> {
             if (!(sender instanceof PolypPlayer op)) return;

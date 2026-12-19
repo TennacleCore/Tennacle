@@ -58,8 +58,8 @@ tennacle.arena-dir = arenas
 # usernames or uuids that are always admin, comma separated: who hands out /role on a fresh server
 # tennacle.owners = Term4
 
-# chat-narrates every Animatium feature send to the player it is sent to
-# tennacle.animatium-debug = false
+# chat-narrates every client mod send to the player it is sent to
+# tennacle.mod-debug = false
 
 # an HTTP endpoint answering /health with tick rate, players and games; 0 = off
 # tennacle.health-port = 8080

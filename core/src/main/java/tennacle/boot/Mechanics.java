@@ -56,9 +56,9 @@ public final class Mechanics {
     /** A preset under this server's own layer: the compat debug flag and the fix set every scope inherits. */
     public static MechanicsProfile profileOf(Preset preset) {
         return preset.profile().toBuilder()
-                // animatiumDebug: chat-narrate every set_server_features send (and why one was skipped)
+                // modDebug: chat-narrate every client mod send (and why one was skipped)
                 .set(MechanicsKeys.COMPAT, preset.compat().toBuilder()
-                        .animatiumDebug(Config.flag("tennacle.animatium-debug", false)).build())
+                        .modDebug(Config.flag("tennacle.mod-debug", false)).build())
                 .set(MechanicsKeys.FIXES, FixesConfig.builder(FixesLegacy.config())
                         // OFF here, and it must stay off: the fix takes the placement listener slot the shard
                         // router owns, and its blanket placer exclusion would sit in front of the body check
