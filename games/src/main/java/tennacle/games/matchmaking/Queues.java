@@ -2,6 +2,7 @@ package tennacle.games.matchmaking;
 
 import tennacle.Confirm;
 import tennacle.Msg;
+import tennacle.games.ClientRules;
 import tennacle.games.Matches;
 import tennacle.games.Mode;
 import tennacle.games.Options;
@@ -128,10 +129,13 @@ public final class Queues {
      * the way; a member playing one {@code me} is not in holds it up until {@code me} asks for {@code key} again
      * ({@link Confirm}), {@code again} saying how.
      */
-    static @Nullable String unfit(@NotNull Player me, int seats, @NotNull String title, @NotNull String key, @NotNull String again) {
+    static @Nullable String unfit(@NotNull Player me, @NotNull Mode mode, @NotNull Platform platform, int seats,
+                                  @NotNull String title, @NotNull String key, @NotNull String again) {
         if (!Parties.leads(me)) return Parties.NOT_LEADER;
         List<Player> side = Parties.of(me);
         if (side.size() > seats) return "Your party of " + side.size() + " doesn't fit; " + title + " takes " + seats + " a side.";
+        String barred = ClientRules.refusal(me, side, mode, platform, null);
+        if (barred != null) return barred;
         Game mine = Game.of(me);
         List<String> busy = new ArrayList<>();
         for (Player member : side) {
@@ -172,7 +176,7 @@ public final class Queues {
         Platform platform = Matches.platformFor(platformName);
         String label = label(mode, id) + (platform.name().equals(Platform.DEFAULT.name()) ? "" : " (" + Character.toUpperCase(platform.name().charAt(0)) + platform.name().substring(1) + ")")
                 + (map != null ? " on " + Matches.mapName(mode, map) : "");
-        String unfit = unfit(me, seats, label, "play " + id + " " + platform.name() + " " + map, again);
+        String unfit = unfit(me, mode, platform, seats, label, "play " + id + " " + platform.name() + " " + map, again);
         if (unfit != null) return unfit;
         List<Player> side = Parties.of(me);
         try {
@@ -193,6 +197,11 @@ public final class Queues {
         List<Entry> fresh = new ArrayList<>();
         for (Entry entry : line) {
             List<Player> party = entry == mine ? side : standing(entry);
+            String barred = party == null || entry == mine ? null : ClientRules.refusal(party.getFirst(), party, mode, platform, null);
+            if (barred != null) {
+                Msg.fail(party.getFirst(), "You have been removed from the queue. " + barred);
+                party = null;
+            }
             if (party == null) {
                 synchronized (waiting) {
                     waiting.remove(entry.leader(), entry);

@@ -128,7 +128,7 @@ public final class Play {
         if (mapWord != null && map == null) {
             return "No map named " + mapWord + " for " + mode.title() + ". Maps: " + String.join(", ", Matches.mapNames(mode)) + ".";
         }
-        String unfit = Queues.unfit(me, Matches.teamSize(mode), mode.title(), "play " + mode.name(), again);
+        String unfit = Queues.unfit(me, mode, Matches.platformFor(platformName), Matches.teamSize(mode), mode.title(), "play " + mode.name(), again);
         if (unfit != null) return unfit;
         List<Player> side = Parties.of(me);
         Queues.leave(me);
@@ -152,7 +152,7 @@ public final class Play {
             return "No map named " + mapWord + " for " + mode.title() + ". Maps: " + String.join(", ", Matches.mapNames(mode)) + ".";
         }
         Platform platform = Matches.platformFor(platformName);
-        String unfit = Queues.unfit(me, Matches.teamSize(mode), mode.title(), "play " + id + " " + platform.name() + " " + map, again);
+        String unfit = Queues.unfit(me, mode, platform, Matches.teamSize(mode), mode.title(), "play " + id + " " + platform.name() + " " + map, again);
         if (unfit != null) return unfit;
         List<Player> side = Parties.of(me);
         Set<Game> leaving = new HashSet<>();

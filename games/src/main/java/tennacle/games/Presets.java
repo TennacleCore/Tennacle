@@ -42,9 +42,9 @@ public final class Presets implements GameModule {
         return Map.copyOf(out);
     }
 
-    /** The builder the fold starts from: the named preset, else the mode's profile. */
-    public static @NotNull MechanicsProfile.Builder builderFor(@NotNull Game game, @NotNull Mode mode) {
-        String name = mode.mechanicsFor(game.rules().resolve(Scope.GAME, KEY));
+    /** The builder the fold starts from: the preset {@code asked} names, else the mode's profile. */
+    public static @NotNull MechanicsProfile.Builder builderFor(@NotNull String asked, @NotNull Mode mode) {
+        String name = mode.mechanicsFor(asked);
         if (name.isEmpty()) return mode.profile().get();
         for (Preset preset : Preset.values()) {
             // the compat layer rides with it: a preset's mechanics and its cross-version layer are one entry

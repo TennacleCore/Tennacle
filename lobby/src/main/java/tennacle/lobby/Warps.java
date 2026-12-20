@@ -4,7 +4,9 @@ import io.github.term4.grotto.Game;
 import net.minestom.server.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import tennacle.games.ClientRules;
 import tennacle.games.LobbyCommands;
+import tennacle.games.Match;
 import tennacle.games.Matches;
 import tennacle.games.matchmaking.PartyExit;
 import tennacle.games.watch.SpectateCommands;
@@ -36,6 +38,10 @@ final class Warps implements Parties.Warp {
         Game game = place(leader);
         Lobbies.Lobby lobby = Lobbies.in(leader);
         if (game == null && lobby == null) return "they can't follow you there.";
+        if (game != null && Match.opening(game)) {
+            String barred = ClientRules.refusal(leader, List.of(member), game);
+            if (barred != null) return barred;
+        }
         PartyExit.leaveTogether(List.of(member));
         if (game == null) {
             Lobbies.send(member, lobby);

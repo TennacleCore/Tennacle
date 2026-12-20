@@ -137,6 +137,11 @@ public final class LobbyCommands {
             p.sendMessage(yellow("That game isn't holding a seat for you. Use ").append(command("/games")).append(yellow(" to see yours.")));
             return;
         }
+        String barred = ClientRules.refusal(p, List.of(p), pick);
+        if (barred != null) {
+            Msg.fail(p, barred);
+            return;
+        }
         Queues.dequeue(p);
         Spectators.exit(p);
         KitLayouts.cancel(p);

@@ -167,6 +167,14 @@ public final class Ruleset {
         return path(scope, path, value);
     }
 
+    /** The game-wide value for {@code key}; null when no entry names it. */
+    @SuppressWarnings("unchecked")
+    public <T> @Nullable T value(@NotNull StateKey<T> key) {
+        for (Rule<?> r : rules) if (r.scope() instanceof Scope.Game && r.key().equals(key)) return (T) r.value();
+        for (DataRule d : data) if (d.scope() instanceof Scope.Game && d.id().equals(key.id())) return RuleValues.parse(key, d.value());
+        return null;
+    }
+
     /** Everything but the entries at {@code scope} - dropping a team's handicap re-folds from the base. */
     public Ruleset without(@NotNull Scope scope) {
         return keep(s -> !s.equals(scope));

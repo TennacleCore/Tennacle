@@ -2,6 +2,7 @@ package tennacle.games.matchmaking;
 
 import tennacle.looks.GameSounds;
 import tennacle.commands.Completions;
+import tennacle.games.ClientRules;
 import tennacle.games.Matches;
 import tennacle.games.Mode;
 import tennacle.games.Platform;
@@ -149,6 +150,7 @@ public final class Duels {
         List<Player> a = theirs.within() ? List.of(from) : Parties.of(from);
         List<Player> b = theirs.within() ? List.of(me) : Parties.of(me);
         if (!free(me, a) || !free(me, b)) return;
+        if (barred(me, a, Matches.mode(theirs.mode()), theirs.options()) || barred(me, b, Matches.mode(theirs.mode()), theirs.options())) return;
         // the request outlives a launch that failed, so the click can be tried again
         start(Matches.mode(theirs.mode()), theirs.options(), a, b).thenRun(() -> {
             requests.remove(from.getUuid());
@@ -194,6 +196,7 @@ public final class Duels {
         List<Player> mine = within ? List.of(me) : Parties.of(me);
         List<Player> theirs = within ? List.of(target) : Parties.of(target);
         if (!free(me, mine) || !free(me, theirs)) return;
+        if (barred(me, mine, mode, options) || barred(me, theirs, mode, options)) return;
         requests.put(me.getUuid(), new Request(me.getUuid(), target.getUuid(), Parties.partyOf(target),
                 Parties.leaderOf(target), within, mode.name(), options, System.currentTimeMillis()));
         // scrims' lines as captured: a yellow sentence, the name in prose, the map or pool a value
@@ -240,6 +243,12 @@ public final class Duels {
             return false;
         }
         return true;
+    }
+
+    private static boolean barred(Player me, Collection<Player> side, Mode mode, Options options) {
+        String refusal = ClientRules.refusal(me, side, mode, Matches.platformFor(options.platform()), options.rules());
+        if (refusal != null) Msg.fail(me, refusal);
+        return refusal != null;
     }
 
     /** {@code from}'s live request that {@code to} may accept: the one named for a 1v1; anyone in the party it

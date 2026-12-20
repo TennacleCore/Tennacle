@@ -42,6 +42,8 @@ import io.github.term4.polyp.mechanics.containers.Spill;
 import io.github.term4.polyp.mechanics.damage.DeathConfig;
 import io.github.term4.polyp.mechanics.explosion.ExplosionConfig;
 import io.github.term4.polyp.MechanicsProfile;
+import io.github.term4.polyp.config.KeySet;
+import io.github.term4.polyp.platform.compatibility.CompatConfig;
 import net.minestom.server.codec.Codec;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;
@@ -348,14 +350,24 @@ public final class Matches {
         Mode mode = modeOf(game);
         if (mode == null) throw new IllegalStateException("not a registered mode: " + game.type().id());
         Platform platform = platformFor(game.state().get(Scope.GAME, PLATFORM));
-        Ruleset rules = mode.ruleset(platform.ruleset());
-        game.state().set(Scope.GAME, RULES, rules.name());
-        if (platform.mechanics() != null) rules = Ruleset.named(platform.name()).rule(Presets.KEY, platform.mechanics()).over(rules);
-        Ruleset live = modifiers.get(game.id());
-        if (live != null) rules = live.over(rules);
+        game.state().set(Scope.GAME, RULES, mode.ruleset(platform.ruleset()).name());
+        Ruleset rules = rules(mode, platform, modifiers.get(game.id()));
         rules.seed(game); // first: the preset the profile starts from is itself a rule - read after seeding, or a
                           // change to it lands one fold late (the value you set applies on the NEXT change)
-        MechanicsProfile.Builder profile = Presets.builderFor(game, mode); // mechanics:preset, else the mode's
+        MechanicsProfile.Builder profile = mechanics(mode, game.rules().resolve(Scope.GAME, Presets.KEY));
+        rules.apply(profile, Mechanics.polyp.profiles().global(), game);
+        Mechanics.polyp.profiles().setWorld(game.shard(), profile.build());
+    }
+
+    private static Ruleset rules(Mode mode, Platform platform, @Nullable Ruleset live) {
+        Ruleset rules = mode.ruleset(platform.ruleset());
+        if (platform.mechanics() != null) rules = Ruleset.named(platform.name()).rule(Presets.KEY, platform.mechanics()).over(rules);
+        return live != null ? live.over(rules) : rules;
+    }
+
+    // what a match's paths fold over
+    private static MechanicsProfile.Builder mechanics(Mode mode, String preset) {
+        MechanicsProfile.Builder profile = Presets.builderFor(preset, mode);
         // a match's terrain is the arena's. Presets fitted for a block-breaking game (hypixel, mmc18) carry
         // blast rays, and inside a match those grief the map - a mode that names what a blast may take
         // (space.blast) keeps them, and Building holds each blast to that
@@ -366,8 +378,28 @@ public final class Matches {
         // and its inventories are the game's: a death keeps what it holds and the respawn's outfit takes over. A mode
         // that spills names death/spill in its ruleset, which folds over this
         profile.mutate(MechanicsKeys.DEATH, death -> DeathConfig.builder(death).spill(Spill.KEEP).build());
-        rules.apply(profile, Mechanics.polyp.profiles().global(), game);
-        Mechanics.polyp.profiles().setWorld(game.shard(), profile.build());
+        // every rule a match asks a client mod for is one its players may not refuse; compat/requiredRules narrows it
+        profile.mutate(MechanicsKeys.COMPAT, compat -> {
+            CompatConfig base = compat != null ? compat : Mechanics.polyp.profiles().global().get(MechanicsKeys.COMPAT);
+            return base == null || base.requiredRules != null ? compat : base.toBuilder().requiredRules(KeySet.ALL).build();
+        });
+        return profile;
+    }
+
+    /** The compat layer {@code mode} runs with under {@code platform} and a request's {@code live} rules, before there is a game. */
+    static @Nullable CompatConfig compat(@NotNull Mode mode, @NotNull Platform platform, @Nullable Ruleset live) {
+        Ruleset rules = rules(mode, platform, live).keep(scope -> scope instanceof Scope.Game);
+        String preset = rules.value(Presets.KEY);
+        if (preset == null) preset = mode.type().rules().get(Presets.KEY) instanceof String own ? own : Presets.KEY.initial();
+        MechanicsProfile.Builder profile = mechanics(mode, preset);
+        rules.apply(profile, Mechanics.polyp.profiles().global());
+        CompatConfig compat = profile.build().get(MechanicsKeys.COMPAT);
+        return compat != null ? compat : Mechanics.polyp.profiles().global().get(MechanicsKeys.COMPAT);
+    }
+
+    static @Nullable CompatConfig compat(@NotNull Game game) {
+        Mode mode = modeOf(game);
+        return mode == null ? null : compat(mode, platformFor(game.state().get(Scope.GAME, PLATFORM)), modifiers.get(game.id()));
     }
 
     /**
@@ -614,6 +646,7 @@ public final class Matches {
         if (game.status() != Game.Status.OPEN || !Match.opening(game)) return false;
         for (Player player : side) {
             if (!player.isOnline() || grotto.engaged(player)) return false;
+            if (ClientRules.refusal(player, List.of(player), game) != null) return false;
         }
         ToIntFunction<String> size = t -> game.rules().resolve(Scope.team(t), Roster.TEAM_SIZE);
         String team = game.roster().teamWithRoom(side.size(), size);
