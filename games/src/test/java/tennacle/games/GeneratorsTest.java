@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Drops on a clock under a lying cap, a restart, and a pickup shared with the teammates beside it. */
@@ -215,6 +216,44 @@ class GeneratorsTest extends HeadlessServerTest {
             a.player.remove();
             b.player.remove();
             c.player.remove();
+        }
+    }
+
+    @Test
+    void aPushedDropIsNobodys() {
+        Game game = Matches.grotto().launch(type(Generators.of().share(2.5, s -> true)), Matches.mode("bedfight").arena().get());
+        FakePlayer a = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "PushA");
+        FakePlayer b = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "PushB");
+        try {
+            for (FakePlayer f : List.of(a, b)) f.player.setInstance(game.instance(), game.arena().meta().spawn()).join();
+            String team = game.roster().teams().getFirst().id();
+            assertTrue(game.join(a.player, team));
+            assertTrue(game.join(b.player, team));
+            Point at = game.roster().slotOf(a.player).spawn().add(0, 0.5, 0);
+            Generators generators = game.module(Generators.class);
+            Generators.Pool pool = generators.pool(1);
+            Generators.Generator g = generators.add(at, ItemStack.of(Material.IRON_INGOT), 100, pool);
+            g.restart();
+            DroppedItemEntity item = lying(game, at, Material.IRON_INGOT).getFirst();
+            assertEquals(1, pool.lying(), "a fresh drop fills the cap");
+
+            // water or a blast carries it a block across, still near the forge
+            item.teleport(item.getPosition().add(1, 0, 0)).join();
+            assertEquals(0, pool.lying(), "a pushed drop no longer counts against the cap");
+            assertNull(generators.made(item));
+            item.teleport(item.getPosition().add(-1, 0, 0)).join();
+            assertNull(generators.made(item), "and pushing it back does not make it generated again");
+
+            Pos beside = new Pos(item.getPosition().x() + 1, item.getPosition().y(), item.getPosition().z());
+            b.player.teleport(beside).join();
+            a.player.teleport(item.getPosition()).join();
+            EventDispatcher.call(new PickupItemEvent(a.player, item));
+            assertEquals(1, count(a.player, Material.IRON_INGOT), "the picker has it");
+            assertEquals(0, count(b.player, Material.IRON_INGOT), "a pushed drop does not split");
+        } finally {
+            if (game.status() == Game.Status.OPEN) game.end(Outcome.aborted());
+            a.player.remove();
+            b.player.remove();
         }
     }
 

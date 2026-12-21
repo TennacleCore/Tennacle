@@ -44,6 +44,8 @@ public final class Generators implements GameModule, Building.Reserves {
     private static final String ALARM = "generators:";
     /** On an item a generator dropped: which. Anything else lying there (a spilled chest's iron) is nobody's. */
     private static final Tag<Generator> MADE_BY = Tag.Transient("tennacle:generated");
+    /** How far across a generated item may sit from its drop point and still be one. */
+    private static final double MOVED = 1e-4;
 
     /** Generators sharing one cap: their items lying near them count together. */
     public final class Pool {
@@ -148,7 +150,7 @@ public final class Generators implements GameModule, Building.Reserves {
         public int lying() {
             int n = 0;
             for (Entity entity : game.instance().getNearbyEntities(at, NEAR)) {
-                if (entity instanceof DroppedItemEntity item && item.getTag(MADE_BY) == this) n += item.getItemStack().amount();
+                if (entity instanceof DroppedItemEntity item && origin(item) == this) n += item.getItemStack().amount();
             }
             return n;
         }
@@ -250,9 +252,20 @@ public final class Generators implements GameModule, Building.Reserves {
         return generator;
     }
 
-    /** The generator {@code item} came out of, or null. */
+    /** The generator {@code item} came out of, or null once anything but a pickup moved it off the drop point. */
     public @Nullable Generator made(@NotNull ItemEntity item) {
-        return item.getTag(MADE_BY);
+        return origin(item);
+    }
+
+    // a drop falls straight down, so only a push (water, a blast) takes it across; from then on it is nobody's,
+    // which lets an ice and water line carry resources off without the forge counting them or a pickup splitting them
+    private static @Nullable Generator origin(@NotNull Entity item) {
+        Generator made = item.getTag(MADE_BY);
+        if (made == null) return null;
+        Pos pos = item.getPosition();
+        if (Math.abs(pos.x() - made.at.x()) <= MOVED && Math.abs(pos.z() - made.at.z()) <= MOVED) return made;
+        item.removeTag(MADE_BY);
+        return null;
     }
 
     @Override
@@ -287,18 +300,19 @@ public final class Generators implements GameModule, Building.Reserves {
         this.game = game;
         // a stack of another provenance never folds in: the count and the split stay the generator's own
         game.on(EntityItemMergeEvent.class, e -> {
-            if (e.getEntity().getTag(MADE_BY) != e.getMerged().getTag(MADE_BY)) e.setCancelled(true);
+            if (origin(e.getEntity()) != origin(e.getMerged())) e.setCancelled(true);
         });
         // before the pickup lands: a generated stack past the picker's carry limit stays where it lies
         game.on(ItemPickupEvent.class, ItemPickupEvent::getPlayer, e -> {
-            if (carry == null || e.item().getTag(MADE_BY) == null) return;
+            if (carry == null || origin(e.item()) == null) return;
             if (over(e.getPlayer(), e.stack())) e.setCancelled(true);
         });
         // Polyp's pickup runs first and cancels a full inventory, so this is a pickup that landed
         game.on(PickupItemEvent.class, PickupItemEvent::getLivingEntity, e -> {
             if (shareRadius < 0 || !(e.getLivingEntity() instanceof Player picker)) return;
             ItemEntity item = e.getItemEntity();
-            if (item.getTag(MADE_BY) == null || !shared.test(e.getItemStack())) return;
+            Generator made = origin(item);
+            if (made == null || !shared.test(e.getItemStack())) return;
             String team = Match.teamOf(game, picker);
             if (team.isEmpty()) return;
             boolean split = false;
@@ -307,7 +321,7 @@ public final class Generators implements GameModule, Building.Reserves {
                 if (mate.getPosition().distance(item.getPosition()) > shareRadius) continue;
                 if (over(mate, e.getItemStack())) continue;
                 mate.getInventory().addItemStack(e.getItemStack());
-                Haul.generated(game, mate, item.getTag(MADE_BY), e.getItemStack());
+                Haul.generated(game, mate, made, e.getItemStack());
                 Haul.splitFrom(game, mate, e.getItemStack());
                 split = true;
             }
