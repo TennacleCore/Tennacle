@@ -313,6 +313,8 @@ public final class BedWars {
         mode("bedwars-doubles", "bedwars_eight_two", "Bed Wars Doubles", "Doubles", "doubles", "bedwars-doubles", 8, 2);
         mode("bedwars-3s", "bedwars_four_three", "Bed Wars 3v3v3v3", "3v3v3v3", "3v3v3v3", "bedwars-3v3v3v3", 4, 3);
         mode("bedwars-4s", "bedwars_four_four", "Bed Wars 4v4v4v4", "4v4v4v4", "4v4v4v4", "bedwars-4v4v4v4", 4, 4);
+        // temporary (the user, 2026-12-21): a 4s game by /duel only, two parties as red and green
+        mode("bedwars-duel", null, "Bed Wars Duel", "Duel", "4v4v4v4", "bedwars-4v4v4v4", 4, 4);
         Rooms.warm(ROOMS); // off the boot thread, not off the first game's clock
         Careers.card("bedwars", Careers.Card.of("Bed Wars", "bedwars")
                 .count("Wins", "wins").ratio("W/L Ratio", "wins", "losses")
@@ -384,12 +386,13 @@ public final class BedWars {
     }
 
     // one game, a team size each: the modes differ in their rules and the maps their team count plays on
-    private static void mode(String name, String play, String title, String label, String spawners, String tag, int teams, int size) {
+    private static void mode(String name, @Nullable String play, String title, String label, String spawners, String tag, int teams, int size) {
+        boolean duel = play == null;
         MapPool arena = MapPool.of(tag).under("bedwars")
                 .requires(a -> a.meta().tags().contains("bedwars-guessed") ? "a capture: it is a guess throughout" : null);
         GameType.Builder builder = GameType.builder(name)
                 .slots(SlotLayout.groups(Markers.SPAWN, Parties.MAX))
-                .teams(a -> Palette.teams(a, Markers.SPAWN, DEFAULTS))
+                .teams(a -> duel ? redGreenFirst(Palette.teams(a, Markers.SPAWN, DEFAULTS)) : Palette.teams(a, Markers.SPAWN, DEFAULTS))
                 .expectEachTeam(BED)
                 .expect(LOBBY, 1)
                 .expect(HEIGHT, 1)
@@ -398,7 +401,7 @@ public final class BedWars {
                 .expect(RADIUS, 1)
                 .body(Body.fresh().gamemode(GameMode.SURVIVAL))
                 .rule(Roster.TEAM_SIZE, size)
-                .rule(Countdown.START_AT, teams * size - 1) // captured: the count began one seat short of full
+                .rule(Countdown.START_AT, duel ? 0 : teams * size - 1) // captured: the count began one seat short of full
                 .rule(Countdown.FROM, 20)
                 .rule(Loadout.UNEQUIP, false)
                 .rule(Respawns.RESPAWN_TICKS, 100L) // captured: 5 s
@@ -415,12 +418,12 @@ public final class BedWars {
                 // below the build floor a resource stays in hand, an item may still go to a teammate (the user, 2026-10-25)
                 .rule(Building.FLOOR_DROPS, KeySet.except(Resources.KEYS))
                 .rule(TeamChat.TEAM, size > 1) // Solo chat is global; a team mode talks to its team, /shout to all
-                .rule(HiddenNames.HIDDEN, true) // a public pregame: strangers read as random strings
-                .rule(HiddenNames.SKINS, true)
+                .rule(HiddenNames.HIDDEN, !duel) // a public pregame: strangers read as random strings
+                .rule(HiddenNames.SKINS, !duel)
                 .rule(Spectating.INVISIBLE, true) // captured: the dead wear both, at 32767
                 .rule(Spectating.NIGHT_VISION, true)
                 .rule(HealthDisplay.FROM, Match.LIVE) // captured: health under names and in the tab comes with the start
-                .rule(Staging.DRAW, true) // captured: no team shows until the start, a party lands together
+                .rule(Staging.DRAW, !duel) // captured: no team shows until the start, a party lands together
                 // captured: 90 void deaths 38 to 1055 ms after dropping under y 0, a check once a second
                 .rule(Limits.EVERY, 20)
                 .rule(Building.BREAK, List.of(Building.PLACED, Building.GRASS)) // the map's blocks never come up, its plants do; the beds are Beds'
@@ -486,7 +489,7 @@ public final class BedWars {
                         () -> Boards.hypixel(label))
                 .build();
         Rulesets.check(Mechanics.polyp.profiles().global(), type);
-        Mode mode = Mode.of(name, type, arena, MechanicsProfile::builder, Rulesets.BASE, Rulesets.variants())
+        Mode.Builder mode = Mode.of(name, type, arena, MechanicsProfile::builder, Rulesets.BASE, Rulesets.variants())
                 .title(title)
                 .banner("Bed Wars") // captured: the banner's headline, whatever the mode
                 .intro(INTRO.toArray(Component[]::new))
@@ -497,9 +500,19 @@ public final class BedWars {
                 .mechanics("hypixel", "hypixel_bedwars") // the user, 2026-09-28: fire takes on contact, the pearl lands game-wide
                 .tabStats(new Mode.SeatStat("Kills", KILLS), new Mode.SeatStat("Final Kills", FINAL_KILLS),
                         new Mode.SeatStat("Beds Broken", BEDS))
-                .marks(Marks::render)
-                .play(play, size)
-                .build();
-        Matches.register(mode);
+                .marks(Marks::render);
+        if (play != null) mode.play(play, size);
+        Matches.register(mode.build());
+    }
+
+    // a duel's sides seat the first two teams
+    private static List<Team> redGreenFirst(List<Team> teams) {
+        List<Team> out = new ArrayList<>(teams);
+        out.sort(Comparator.comparingInt(t -> switch (Palette.name(t)) {
+            case "RED" -> 0;
+            case "GREEN" -> 1;
+            default -> 2;
+        }));
+        return out;
     }
 }
