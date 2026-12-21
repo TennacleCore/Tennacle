@@ -314,7 +314,7 @@ public final class BedWars {
         mode("bedwars-3s", "bedwars_four_three", "Bed Wars 3v3v3v3", "3v3v3v3", "3v3v3v3", "bedwars-3v3v3v3", 4, 3);
         mode("bedwars-4s", "bedwars_four_four", "Bed Wars 4v4v4v4", "4v4v4v4", "4v4v4v4", "bedwars-4v4v4v4", 4, 4);
         // temporary (the user, 2026-12-21): a 4s game by /duel only, two parties as red and green
-        mode("bedwars-duel", null, "Bed Wars Duel", "Duel", "4v4v4v4", "bedwars-4v4v4v4", 4, 4);
+        mode("bedwars", null, "Bed Wars Duel", "Duel", "4v4v4v4", "bedwars-4v4v4v4", 4, 4);
         Rooms.warm(ROOMS); // off the boot thread, not off the first game's clock
         Careers.card("bedwars", Careers.Card.of("Bed Wars", "bedwars")
                 .count("Wins", "wins").ratio("W/L Ratio", "wins", "losses")

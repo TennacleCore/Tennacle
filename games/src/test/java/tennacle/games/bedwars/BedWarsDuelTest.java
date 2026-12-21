@@ -27,8 +27,8 @@ class BedWarsDuelTest extends HeadlessServerTest {
 
     @Test
     void sidesAreRedAndGreen() {
-        assertTrue(Matches.launchedFull().contains("bedwars-duel"), "a duel, not a /play fill");
-        Game game = Matches.launch(Matches.mode("bedwars-duel"), Matches.platformFor(null), BedWarsRoundTest.fixture());
+        assertTrue(Matches.launchedFull().contains("bedwars"), "a duel, not a /play fill");
+        Game game = Matches.launch(Matches.mode("bedwars"), Matches.platformFor(null), BedWarsRoundTest.fixture());
         try {
             List<String> names = game.roster().teams().stream().map(Palette::name).toList();
             assertEquals(List.of("RED", "GREEN"), names.subList(0, 2), "the first two seat the sides: " + names);
