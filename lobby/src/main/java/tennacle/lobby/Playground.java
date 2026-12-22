@@ -7,13 +7,11 @@ import io.github.term4.polyp.mechanics.attack.AttackConfig;
 import io.github.term4.polyp.mechanics.consumable.ConsumableConfig;
 import io.github.term4.polyp.mechanics.consumable.ConsumableTypeConfig;
 import io.github.term4.polyp.mechanics.damage.DamageConfig;
-import io.github.term4.polyp.mechanics.fluids.FluidsConfig;
 import io.github.term4.polyp.mechanics.hunger.HungerConfig;
 import io.github.term4.polyp.mechanics.projectile.ProjectileConfig;
 import io.github.term4.polyp.mechanics.projectile.types.ProjectileTypeConfig;
 import io.github.term4.polyp.vri.VriConfig;
 import io.github.term4.polyp.platform.player.Wardrobe;
-import io.github.term4.polyp.presets.vanilla18.Fluids;
 import tennacle.boot.Mechanics;
 
 import io.github.term4.polyp.tracking.ClientVersion;
@@ -36,9 +34,7 @@ import java.util.List;
 
 
 /**
- * A lobby world and what an arrival wears there. A lobby runs none of the mechanics a game does; the test pads
- * (damage types, water-flow lanes) are built only where the dev commands exist, and come alive under
- * {@code /preset lobby <preset>}.
+ * A lobby world and what an arrival wears there. A lobby runs none of the mechanics a game does.
  */
 public final class Playground {
 
@@ -47,22 +43,18 @@ public final class Playground {
 
     private Playground() {}
 
-    public static InstanceContainer createWorld(boolean testPads) {
+    public static InstanceContainer createWorld() {
         InstanceContainer world = MinecraftServer.getInstanceManager().createInstanceContainer();
         world.setExplosionSupplier(Mechanics.explosions.supplier()); // route instance.explode(...) through the system
         world.setGenerator(unit -> unit.modifier().fillHeight(0, 40, Block.OBSIDIAN));
         world.setChunkSupplier(LightingChunk::new);
         Mechanics.polyp.profiles().setInstance(world, profile());
-        if (testPads) buildTestPads(world);
         return world;
     }
 
     /** A lobby's mechanics: no fights, damage, hunger, eating, shots, drops or pickups. */
     public static MechanicsProfile profile() {
-        FluidsConfig fluids = Fluids.config();
         return MechanicsProfile.builder()
-                // the pads' water column and the lanes' hand-set gradients stand as laid
-                .set(MechanicsKeys.FLUIDS, fluids.toBuilder().defaults(fluids.defaults.toBuilder().updates(false).build()).build())
                 .set(MechanicsKeys.ATTACK, AttackConfig.builder().enabled(false).build())
                 .set(MechanicsKeys.DAMAGE, DamageConfig.builder().enabledTypes(KeySet.NONE).build())
                 .set(MechanicsKeys.HUNGER, HungerConfig.builder().enabled(false).build())
@@ -72,57 +64,6 @@ public final class Playground {
                         .defaults(ProjectileTypeConfig.builder().enabled(false).build()).build())
                 .set(MechanicsKeys.VRI, VriConfig.builder().itemDrop(false).itemPickup(false).build())
                 .build();
-    }
-
-    // damage-type pads (water/fire/cactus) + the water flow lanes, from the polyp example server
-    private static void buildTestPads(InstanceContainer world) {
-        world.loadChunk(1, 0).thenRun(() -> {
-            for (int x = 18; x <= 20; x++)
-                for (int z = 0; z <= 2; z++)
-                    for (int y = 40; y <= 46; y++)
-                        world.setBlock(x, y, z, Block.WATER);
-            world.setBlock(25, 40, 0, Block.FIRE);
-            world.setBlock(25, 40, 1, Block.FIRE);
-            world.setBlock(29, 39, 0, Block.SAND);
-            world.setBlock(29, 40, 0, Block.CACTUS);
-            world.setBlock(29, 41, 0, Block.CACTUS);
-        });
-        // enclosed lanes with a hand-set `level` gradient (the lobby's fluids are frozen above): a hit taken standing
-        // in a lane folds the flow term AWAY from the wool marker - compare to vanilla 1.8
-        world.loadChunk(0, 0).thenRun(() -> {
-            buildFlowLane(world,  2, 40,  4,  1,  0, 7, Block.RED_WOOL, true);    // EAST  (+X)
-            buildFlowLane(world,  8, 40,  7, -1,  0, 7, Block.BLUE_WOOL, true);   // WEST  (-X)
-            buildFlowLane(world, 12, 40,  4,  0,  1, 7, Block.YELLOW_WOOL, true); // SOUTH (+Z)
-            buildFlowLane(world, 14, 40, 10,  0, -1, 7, Block.LIME_WOOL, true);   // NORTH (-Z)
-            buildFlowLane(world,  2, 40, 12,  1,  0, 7, Block.ORANGE_WOOL, false); // 1-deep: items slide
-        });
-    }
-
-    /**
-     * A 1-wide enclosed water channel with a manual {@code level} gradient (marker end = level 0) so the current
-     * flows toward the far end. {@code deep} = a stream over a source pool: the gradient in the TOP layer only -
-     * vanilla water under water is always source (flow decay 0), and a bottom-layer gradient pushes bottom-resting
-     * items in a way vanilla can't produce (the 1.8 client's own item sim rubber-bands against it).
-     */
-    private static void buildFlowLane(InstanceContainer inst, int sx, int baseY, int sz,
-                                      int dirX, int dirZ, int length, Block marker, boolean deep) {
-        int pdx = dirZ, pdz = -dirX; // perpendicular = side-wall offset
-        for (int i = -1; i <= length; i++) { // -1 and length = solid end caps
-            int cx = sx + dirX * i, cz = sz + dirZ * i;
-            boolean cap = i < 0 || i >= length;
-            Block grad = cap ? Block.STONE : Block.WATER.withProperty("level", Integer.toString(Math.min(i, 7)));
-            inst.setBlock(cx, baseY - 1, cz, Block.STONE);                                 // floor
-            inst.setBlock(cx, baseY, cz, deep ? (cap ? Block.STONE : Block.WATER) : grad); // feet
-            inst.setBlock(cx, baseY + 1, cz, deep ? grad : Block.AIR);                     // body
-            inst.setBlock(cx, baseY + 2, cz, Block.AIR);   // headroom
-            for (int s = -1; s <= 1; s += 2) {             // side walls (solid -> no spurious side flow)
-                int wx = cx + pdx * s, wz = cz + pdz * s;
-                inst.setBlock(wx, baseY - 1, wz, Block.STONE);
-                inst.setBlock(wx, baseY, wz, Block.STONE);
-                inst.setBlock(wx, baseY + 1, wz, Block.STONE);
-            }
-        }
-        inst.setBlock(sx, baseY + 2, sz, marker); // flow points AWAY from this marker
     }
 
     public static void installListeners(InstanceContainer world) {

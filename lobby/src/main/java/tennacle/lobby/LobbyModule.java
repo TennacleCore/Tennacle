@@ -20,9 +20,9 @@ public final class LobbyModule {
 
     private LobbyModule() {}
 
-    /** The main lobby, the world a login lands in, with the test pads or without. */
-    public static @NotNull InstanceContainer world(boolean testPads) {
-        InstanceContainer world = Playground.createWorld(testPads);
+    /** The main lobby, the world a login lands in. */
+    public static @NotNull InstanceContainer world() {
+        InstanceContainer world = Playground.createWorld();
         Playground.installListeners(world);
         return world;
     }

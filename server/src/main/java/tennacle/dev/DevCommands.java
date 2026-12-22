@@ -10,40 +10,24 @@ import tennacle.games.Skins;
 import tennacle.dev.Arsenal;
 import tennacle.dev.LagSimulator;
 
-import io.github.term4.polyp.MechanicsKeys;
-import io.github.term4.polyp.MechanicsProfile;
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.blocking.catalog.VanillaBlocking;
-import io.github.term4.polyp.mechanics.explosion.ExplosionSystem;
-import io.github.term4.polyp.platform.compatibility.Compat18;
-import io.github.term4.polyp.platform.compatibility.CompatConfig;
-import io.github.term4.polyp.platform.player.PolypPlayer;
 import io.github.term4.archipelago.shard.ShardTabList;
 import io.github.term4.polyp.world.MechanicsWorld;
 import net.kyori.adventure.key.Key;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.builder.arguments.Argument;
-import net.minestom.server.command.builder.arguments.ArgumentEnum;
 import net.minestom.server.command.builder.arguments.ArgumentType;
 import net.minestom.server.component.DataComponents;
 import net.minestom.server.entity.GameMode;
 import net.minestom.server.entity.Player;
-import net.minestom.server.event.EventFilter;
-import net.minestom.server.event.EventNode;
-import net.minestom.server.event.trait.PlayerEvent;
-import net.minestom.server.instance.block.Block;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import net.minestom.server.item.component.EnchantmentList;
 import net.minestom.server.item.enchant.Enchantment;
 import net.minestom.server.potion.Potion;
 import net.minestom.server.potion.PotionEffect;
-import net.minestom.server.network.packet.server.play.EntityEffectPacket;
-import net.minestom.server.network.packet.server.play.RemoveEntityEffectPacket;
-import net.minestom.server.network.packet.server.play.UpdateHealthPacket;
 import net.minestom.server.registry.RegistryKey;
-import net.minestom.server.tag.Tag;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -100,30 +84,6 @@ public final class DevCommands {
         if (Spectators.gamemode(p, mode)) return; // a spectator's bodies, or a refusal
         p.setGameMode(mode);
         Msg.tag(p, "gm", "gamemode: ", Msg.v(mode.name().toLowerCase()));
-    }
-
-    private static final Tag<String> NS_MODE = Tag.String("test:ns-mode");
-    private static final Tag<Integer> NS_BLIND_TICKS = Tag.Integer("test:ns-blind-ticks");
-
-    /** {@code mode} null = off: restore the real food + drop the effect. */
-    private static void setNsMode(Player p, String mode, int blindTicks) {
-        String previous = p.getTag(NS_MODE);
-        if (mode == null) {
-            p.removeTag(NS_MODE);
-            if ("blind".equals(previous)) p.sendPacket(new RemoveEntityEffectPacket(p.getEntityId(), PotionEffect.BLINDNESS));
-            if ("food".equals(previous)) p.sendPacket(new UpdateHealthPacket(p.getHealth(), p.getFood(), p.getFoodSaturation()));
-            Msg.tag(p, "ns", "client sprint block ", Msg.v("off"));
-            return;
-        }
-        if ("blind".equals(previous) && !mode.equals("blind")) {
-            p.sendPacket(new RemoveEntityEffectPacket(p.getEntityId(), PotionEffect.BLINDNESS));
-        }
-        if ("food".equals(previous) && !mode.equals("food")) {
-            p.sendPacket(new UpdateHealthPacket(p.getHealth(), p.getFood(), p.getFoodSaturation()));
-        }
-        p.setTag(NS_MODE, mode);
-        if (mode.equals("blind")) p.setTag(NS_BLIND_TICKS, Math.max(2, blindTicks));
-        Msg.tag(p, "ns", "client sprint block ", Msg.v(mode.equals("blind") ? "blind (" + Math.max(2, blindTicks) + "t)" : mode));
     }
 
     private static void reportLag(LagSimulator lag, Player p) {
@@ -232,111 +192,6 @@ public final class DevCommands {
         }, ArgumentType.Literal("in"), inArg, ArgumentType.Literal("out"), outArg);
         Commands.register(lagCmd);
 
-        // /compat: toggle this player between the global 1.8 profile and a per-player modern override (mode switch demo)
-        AppCommand compatCmd = Commands.staff("compat", "Toggle your mechanics between 1.8 and the latest version.");
-        compatCmd.setDefaultExecutor((sender, ctx) -> {
-            if (!(sender instanceof PolypPlayer op)) return;
-            boolean turningOff = polyp.profiles().player(op) == null; // no per-player override = currently on the global profile
-            if (turningOff) {
-                polyp.profiles().setPlayer(op, MechanicsProfile.builder().set(MechanicsKeys.COMPAT, Compat18.off()).build());
-                Msg.tag(op, "compat", "mechanics set to ", Msg.v("latest version"));
-            } else {
-                polyp.profiles().setPlayer(op, null);
-                Msg.tag(op, "compat", "mechanics set to ", Msg.v("1.8"));
-            }
-        });
-        Commands.register(compatCmd);
-
-        // /ns: A/B the two client sprint/swim gates. "food" clamps the wire food to 6 (steady 3-shank bar, nothing
-        // else); "blind [duration]" holds a hidden blindness (fog lerps out at duration/20, but the sky-block and
-        // darkness ride effect PRESENCE - short durations strobe under jitter, longer ones block the sky steadily)
-        AppCommand ns = Commands.staff("ns", "A/B the client's two sprint gates.")
-                .usage("/ns", "toggle the food clamp")
-                .usage("/ns food | blind [ticks] | off", "pick a gate");
-        Argument<Integer> blindTicks = ArgumentType.Integer("duration").setDefaultValue(5);
-        ns.setDefaultExecutor((sender, ctx) -> {
-            if (!(sender instanceof Player p)) return;
-            setNsMode(p, p.getTag(NS_MODE) == null ? "food" : null, 0);
-        });
-        ns.addSyntax((sender, ctx) -> {
-            if (sender instanceof Player p) setNsMode(p, "food", 0);
-        }, ArgumentType.Literal("food"));
-        ns.addSyntax((sender, ctx) -> {
-            if (sender instanceof Player p) setNsMode(p, "blind", ctx.get(blindTicks));
-        }, ArgumentType.Literal("blind"), blindTicks);
-        ns.addSyntax((sender, ctx) -> {
-            if (sender instanceof Player p) setNsMode(p, null, 0);
-        }, ArgumentType.Literal("off"));
-        Commands.register(ns);
-        MinecraftServer.getSchedulerManager().scheduleTask(() -> {
-            for (Player p : MinecraftServer.getConnectionManager().getOnlinePlayers()) {
-                String nsMode = p.getTag(NS_MODE);
-                if (nsMode == null) continue;
-                if (nsMode.equals("food")) {
-                    p.sendPacket(new UpdateHealthPacket(p.getHealth(), Math.min(p.getFood(), 6), p.getFoodSaturation()));
-                } else {
-                    Integer d = p.getTag(NS_BLIND_TICKS);
-                    p.sendPacket(new EntityEffectPacket(p.getEntityId(),
-                            new Potion(PotionEffect.BLINDNESS, 0, d != null ? d : 5, Potion.AMBIENT_FLAG)));
-                }
-            }
-        }, net.minestom.server.timer.TaskSchedule.immediate(), net.minestom.server.timer.TaskSchedule.tick(1));
-
-        // /shorts: A/B velocity_shorts (a mod's byte-exact velocity) vs the lossy LpVec3 (take a >2 b/t knockback to compare)
-        AppCommand shortsCmd = Commands.staff("shorts", "A/B byte-exact velocity shorts against the lossy vector.");
-        shortsCmd.setDefaultExecutor((sender, ctx) -> {
-            if (!(sender instanceof PolypPlayer op)) return;
-            CompatConfig current = polyp.profiles().resolve(op, MechanicsKeys.COMPAT);
-            boolean on = !(current != null && Boolean.TRUE.equals(current.nativeShortVelocity));
-            polyp.profiles().setPlayer(op, MechanicsProfile.builder()
-                    .set(MechanicsKeys.COMPAT, Compat18.config().toBuilder().nativeShortVelocity(on).build())
-                    .build());
-            Msg.tag(op, "shorts", "shorts velocity: ", Msg.v(on ? "ON" : "OFF"), " (take a >2 b/t knockback to compare)");
-        });
-        Commands.register(shortsCmd);
-
-        // /suffocate: drops a stone block into your head to test suffocation damage (be in survival - /gms)
-        AppCommand suffocate = Commands.staff("suffocate", "A stone block in your head.");
-        suffocate.setDefaultExecutor((sender, ctx) -> {
-            if (!(sender instanceof Player p) || p.getInstance() == null) return;
-            p.getInstance().setBlock(p.getPosition().add(0, p.getEyeHeight(), 0), Block.STONE);
-            Msg.tag(p, "suffocate", "stone placed in your head (survival = 1/tick suffocation)");
-        });
-        Commands.register(suffocate);
-
-        // /explode [power]: explosion at your feet (no source, so you feel the falloff knockback + take the damage)
-        ExplosionSystem explosions = Mechanics.explosions;
-        AppCommand explode = Commands.staff("explode", "An explosion at your feet.")
-                .usage("/explode [power]", "power 4 by default");
-        Argument<Integer> explodePower = ArgumentType.Integer("power");
-        explode.setDefaultExecutor((sender, ctx) -> {
-            if (sender instanceof Player p && p.getInstance() != null)
-                explosions.explode(p.getInstance(), p.getPosition(), 4.0f);
-        });
-        explode.addSyntax((sender, ctx) -> {
-            if (sender instanceof Player p && p.getInstance() != null)
-                explosions.explode(p.getInstance(), p.getPosition(), (float) (int) ctx.get(explodePower));
-        }, explodePower);
-        Commands.register(explode);
-
-        // /explodeat <dx> <dy> <dz> [power]: detonate at your feet + offset (power 2 = fireball) - decouples
-        // detonation height from distance for the head-gate model test
-        AppCommand explodeAt = Commands.staff("explodeat", "Detonate at an offset from your feet.")
-                .usage("/explodeat <dx> <dy> <dz> [power]", "power default 2 = fireball");
-        Argument<Double> exAtX = ArgumentType.Double("dx");
-        Argument<Double> exAtY = ArgumentType.Double("dy");
-        Argument<Double> exAtZ = ArgumentType.Double("dz");
-        Argument<Double> exAtPower = ArgumentType.Double("power");
-        explodeAt.addSyntax((sender, ctx) -> {
-            if (sender instanceof Player p && p.getInstance() != null)
-                explosions.explode(p.getInstance(), p.getPosition().add(ctx.get(exAtX), ctx.get(exAtY), ctx.get(exAtZ)), 2.0f);
-        }, exAtX, exAtY, exAtZ);
-        explodeAt.addSyntax((sender, ctx) -> {
-            if (sender instanceof Player p && p.getInstance() != null)
-                explosions.explode(p.getInstance(), p.getPosition().add(ctx.get(exAtX), ctx.get(exAtY), ctx.get(exAtZ)), ctx.get(exAtPower).floatValue());
-        }, exAtX, exAtY, exAtZ, exAtPower);
-        Commands.register(explodeAt);
-
         // /sword: a blockable diamond sword (right-click + hold to block; 1.8 = (1+f)*0.5 damage, pre-armor)
         AppCommand sword = Commands.staff("sword", "A blockable diamond sword.");
         sword.setDefaultExecutor((sender, ctx) -> {
@@ -401,23 +256,6 @@ public final class DevCommands {
             if (sender instanceof Player p) applyEffect(p, ctx.get(effName), ctx.get(effStrength), ctx.get(effSeconds));
         }, effName, effStrength, effSeconds);
         Commands.register(effectCmd);
-
-        // /velcap (LpVec3 snap) vs /velcapbridge (exact 1.8 short): A/B for the LegacyVelocityBridge knockback path
-        EventNode<@NotNull PlayerEvent> playerNode = EventNode.type("polyp:test-player", EventFilter.PLAYER);
-        VelocityCapCommands.install(playerNode);
-        MinecraftServer.getGlobalEventHandler().addChild(playerNode);
-
-        AppCommand velCap = Commands.staff("velcap", "Velocity cap A/B: the snapped vector.");
-        velCap.setDefaultExecutor((sender, ctx) -> {
-            if (sender instanceof Player p) VelocityCapCommands.applyNormalCap(p);
-        });
-        Commands.register(velCap);
-
-        AppCommand velCapBridge = Commands.staff("velcapbridge", "Velocity cap A/B: the exact 1.8 short over ViaBridge.");
-        velCapBridge.setDefaultExecutor((sender, ctx) -> {
-            if (sender instanceof Player p) VelocityCapCommands.applyBridgeCap(p);
-        });
-        Commands.register(velCapBridge);
     }
 
     /** Applies (or clears) a potion effect on the sender. {@code strength} is the level (1 = level I); duration in seconds. */
