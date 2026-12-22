@@ -13,7 +13,8 @@ public final class MapCommand {
     private MapCommand() {}
 
     public static void register() {
-        AppCommand map = Commands.player("map", "The map you're playing on.");
+        AppCommand map = Commands.player("map", "The map you're playing on.")
+                .where(Matches::inGame);
         map.setDefaultExecutor((sender, ctx) -> {
             if (!(sender instanceof Player p)) return;
             Game game = Game.of(p);

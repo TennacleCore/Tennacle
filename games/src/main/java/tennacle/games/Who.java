@@ -18,7 +18,8 @@ public final class Who {
     private Who() {}
 
     public static void register() {
-        AppCommand cmd = Commands.player("who", "List the players in your game.");
+        AppCommand cmd = Commands.player("who", "List the players in your game.")
+                .where(Matches::inGame);
         cmd.setDefaultExecutor((sender, ctx) -> {
             if (sender instanceof Player p) who(p);
         });

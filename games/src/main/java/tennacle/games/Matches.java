@@ -25,7 +25,9 @@ import tennacle.Msg;
 import io.github.term4.archipelago.shard.ShardManager;
 import io.github.term4.barnacle.Arena;
 import io.github.term4.canvas.tab.TabList;
+import io.github.term4.archipelago.shard.Shard;
 import io.github.term4.grotto.Game;
+import io.github.term4.polyp.world.MechanicsWorld;
 import io.github.term4.grotto.GameModule;
 import io.github.term4.grotto.Grotto;
 import io.github.term4.grotto.Outcome;
@@ -137,6 +139,12 @@ public final class Matches {
             player.setVelocity(Vec.ZERO); // setInstance would carry the fall they left with
             player.setInstance(world, spawn);
         }
+    }
+
+    /** A game's shard, or the arena a ghost or spectator watches it from. */
+    public static boolean inGame(@NotNull MechanicsWorld world) {
+        if (world instanceof Shard shard && Game.of(shard) != null) return true;
+        return grotto != null && grotto.games().stream().anyMatch(game -> MechanicsWorld.of(game.instance()) == world);
     }
 
     public static @NotNull Grotto grotto() {

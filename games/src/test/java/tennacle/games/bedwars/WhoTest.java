@@ -9,7 +9,10 @@ import io.github.term4.grotto.state.Scope;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.minestom.server.MinecraftServer;
+import net.minestom.server.command.builder.condition.CommandCondition;
 import net.minestom.server.coordinate.Pos;
+import net.minestom.server.network.packet.server.play.DeclareCommandsPacket;
 import net.minestom.server.network.packet.server.play.SystemChatPacket;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -68,6 +71,35 @@ class WhoTest extends HeadlessServerTest {
             a.player.remove();
             b.player.remove();
         }
+    }
+
+    @Test
+    void gameCommandsOnlyInAGame() {
+        Game game = BedWarsRoundTest.byArrival(Matches.launch(Matches.mode("bedwars-solo"), Matches.platformFor(null),
+                BedWarsRoundTest.fixture()));
+        FakePlayer a = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "WhoMap");
+        CommandCondition map = MinecraftServer.getCommandManager().getCommand("map").getCondition();
+        try {
+            assertFalse(map.canUse(a.player, null), "the lobby lists no /map");
+            a.sent.clear();
+            assertFalse(map.canUse(a.player, "map"));
+            assertTrue(chat(a).contains("Unknown command"), "typed there, it reads as unknown");
+
+            a.player.setInstance(game.instance(), ROOM).join();
+            a.sent.clear();
+            assertTrue(Matches.enter(game, List.of(a.player)));
+            await("seated", () -> Game.of(a.player) == game);
+            assertTrue(map.canUse(a.player, null), "a seat lists it");
+            assertFalse(a.sent(DeclareCommandsPacket.class).isEmpty(), "the seat re-sends the list");
+        } finally {
+            if (game.status() == Game.Status.OPEN) game.end(Outcome.aborted());
+            a.player.remove();
+        }
+    }
+
+    private static String chat(FakePlayer p) {
+        return String.join("\n", p.sent(SystemChatPacket.class).stream()
+                .map(line -> PlainTextComponentSerializer.plainText().serialize(line.message())).toList());
     }
 
     private static Component who(FakePlayer p) {

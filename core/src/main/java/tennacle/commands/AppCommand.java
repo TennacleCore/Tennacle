@@ -8,12 +8,14 @@ import net.minestom.server.command.builder.CommandExecutor;
 import net.minestom.server.command.builder.CommandSyntax;
 import net.minestom.server.command.builder.arguments.Argument;
 import net.minestom.server.command.builder.condition.CommandCondition;
+import io.github.term4.polyp.world.MechanicsWorld;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * A command the app registers: the Minestom command plus what {@code /help} and the welcome say about it. Every
@@ -34,6 +36,7 @@ public final class AppCommand extends Command {
     private @Nullable Role lowest;
     private boolean featured;
     private boolean speech;
+    private @Nullable Predicate<MechanicsWorld> where;
 
     AppCommand(@NotNull Audience audience, @NotNull String blurb, @NotNull String name, @NotNull String... aliases) {
         super(name, aliases);
@@ -80,6 +83,16 @@ public final class AppCommand extends Command {
 
     public boolean speech() {
         return speech;
+    }
+
+    /** Listed and run only in the worlds {@code where} admits; typed elsewhere it reads as unknown. */
+    public @NotNull AppCommand where(@NotNull Predicate<MechanicsWorld> where) {
+        this.where = where;
+        return this;
+    }
+
+    public @Nullable Predicate<MechanicsWorld> where() {
+        return where;
     }
 
     /** Listed on the welcome screen. */

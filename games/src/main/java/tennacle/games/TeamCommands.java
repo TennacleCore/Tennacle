@@ -33,7 +33,8 @@ public final class TeamCommands {
     private TeamCommands() {}
 
     public static void register() {
-        AppCommand team = Commands.player("team", "Which side is which, and who is on it.");
+        AppCommand team = Commands.player("team", "Which side is which, and who is on it.")
+                .where(Matches::inGame);
         team.setDefaultExecutor((sender, ctx) -> {
             if (!(sender instanceof Player p)) return;
             Game game = Game.of(p);
