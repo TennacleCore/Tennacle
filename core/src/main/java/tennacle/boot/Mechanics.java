@@ -28,6 +28,7 @@ import io.github.term4.polyp.platform.fixes.FixesLegacy;
 import io.github.term4.polyp.platform.fixes.FixToggleConfig;
 import io.github.term4.polyp.platform.fixes.FixesConfig;
 import io.github.term4.polyp.platform.fixes.FixesSystem;
+import io.github.term4.polyp.platform.clientmods.Capability;
 import io.github.term4.polyp.presets.Preset;
 import io.github.term4.polyp.entity.PrimedTnt;
 import io.github.term4.polyp.entity.DroppedItemEntity;
@@ -40,6 +41,9 @@ import org.everbuild.blocksandstuff.blocks.behavior.DoorRuleKt;
 import org.everbuild.blocksandstuff.blocks.behavior.FenceGateRuleKt;
 import org.everbuild.blocksandstuff.blocks.behavior.TrapdoorRuleKt;
 import org.everbuild.twaddle.stacked_behaviour_block.ruleset.BlockRuleset;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * The mechanics half of the playground: the profile, every polyp system, and the archipelago bridges.
@@ -63,7 +67,10 @@ public final class Mechanics {
         return preset.profile().toBuilder()
                 // modDebug: chat-narrate every client mod send (and why one was skipped)
                 .set(MechanicsKeys.COMPAT, preset.compat().toBuilder()
-                        .modDebug(Config.flag("tennacle.mod-debug", false)).build())
+                        .modDebug(Config.flag("tennacle.mod-debug", false))
+                        // the player's pick, 1.8's snap first; never modern's
+                        .modChoices(Map.of(Capability.LEGACY_SNEAK_HEIGHT, Map.of("ease", List.of(0.0, 0.4))))
+                        .build())
                 .set(MechanicsKeys.FIXES, FixesConfig.builder(FixesLegacy.config())
                         // OFF here, and it must stay off: the fix takes the placement listener slot the shard
                         // router owns, and its blanket placer exclusion would sit in front of the body check
