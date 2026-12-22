@@ -28,6 +28,11 @@ public interface ReplayCatalog {
     /** {@code player}'s latest games, newest first. */
     @NotNull CompletableFuture<List<Record>> of(@NotNull UUID player, @NotNull String name, int limit);
 
+    /** The games {@code player} favorited, newest first, played in or not. */
+    default @NotNull CompletableFuture<List<Record>> favorites(@NotNull UUID player, @NotNull String name, int limit) {
+        return of(player, name, limit).thenApply(games -> games.stream().filter(Record::bookmarked).toList());
+    }
+
     /** Thirty made-up games a player seems to have played, the same ones every time for the same player. */
     ReplayCatalog SAMPLES = new ReplayCatalog() {
         private static final String[][] GAMES = {

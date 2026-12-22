@@ -43,6 +43,12 @@ public final class PgReplayCatalog implements ReplayCatalog {
                 (s, at) -> s.setObject(at, player), limit)));
     }
 
+    @Override
+    public @NotNull CompletableFuture<List<Record>> favorites(@NotNull UUID player, @NotNull String name, int limit) {
+        return db.query(c -> records(c, matches(c, player,
+                "m.id IN (SELECT replay_id FROM replay_holds WHERE kind = 'bookmark' AND holder = ?)", (s, at) -> s.setObject(at, player), limit)));
+    }
+
     /** One match by its id, or null; watchable as it is for everyone. */
     public @NotNull CompletableFuture<@Nullable Record> match(@NotNull String id) {
         return db.query(c -> {

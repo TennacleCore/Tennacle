@@ -50,14 +50,17 @@ public final class MainMenu {
     private static final java.util.Set<String> READING = ConcurrentHashMap.newKeySet();
     private static final int LISTED = 45;
     private static final Map<UUID, List<ReplayCatalog.Record>> GAMES = new ConcurrentHashMap<>();
+    private static final Map<UUID, List<ReplayCatalog.Record>> FAVORITES = new ConcurrentHashMap<>();
     private static volatile ReplayCatalog catalog = ReplayCatalog.SAMPLES;
 
     private static final List<Tab> TABS = List.of(
             new Tab("profile", v -> Items.head(v.getSkin(), Component.empty()), "Profile", "Your stats in every game.",
                     v -> profile(v.getUuid(), v.getUsername(), true)),
             new Tab("replays", v -> ItemStack.of(Material.BOOK), "Replays", "Watch the games you played.", v -> {
-                GAMES.remove(v.getUuid()); // fresh each visit: a game just played shows up
-                return replays(v, 0);
+                // fresh each visit: a game just played shows up
+                GAMES.remove(v.getUuid());
+                FAVORITES.remove(v.getUuid());
+                return replays(v, 0, false);
             }),
             new Tab("kits", v -> ItemStack.of(Material.ANVIL), "Kits", "Edit your layout for each game.", v -> kits()));
 
@@ -127,30 +130,40 @@ public final class MainMenu {
         return online != null ? online.getSkin() : null;
     }
 
-    private static Screen replays(Player viewer, int page) {
-        List<ReplayCatalog.Record> games = GAMES.get(viewer.getUuid());
-        Screen.Builder screen = hub("replays", "Replays").key("menu:replays");
+    private static Screen replays(Player viewer, int page, boolean favorites) {
+        Map<UUID, List<ReplayCatalog.Record>> cache = favorites ? FAVORITES : GAMES;
+        List<ReplayCatalog.Record> games = cache.get(viewer.getUuid());
+        Screen.Builder screen = hub("replays", favorites ? "Favorite Replays" : "Replays").key("menu:replays");
+        screen.press(53, v -> favorites
+                ? Entry.of(Material.BOOK).name("All Games").text("Back to every game you played.").action("Click to show!").render(v)
+                : Entry.of(Material.NETHER_STAR).name("Favorites").text("The replays you favorited. They stay", "yours to watch after they would expire.")
+                        .action("Click to show!").render(v),
+                (v, click) -> {
+                    Screens.swap(v, replays(v, 0, !favorites));
+                    return null;
+                });
         if (games == null) {
             screen.item(31, v -> Entry.of(Material.CLOCK).name("Loading...").render(v));
-            catalog.of(viewer.getUuid(), viewer.getUsername(), LISTED).whenComplete((found, failed) -> {
-                GAMES.put(viewer.getUuid(), failed != null ? List.of() : found);
-                MinecraftServer.getSchedulerManager().scheduleNextTick(() -> {
-                    Screen open = Screens.screen(viewer);
-                    if (open != null && "menu:replays".equals(open.key())) Screens.swap(viewer, replays(viewer, page));
-                });
+            (favorites ? catalog.favorites(viewer.getUuid(), viewer.getUsername(), ReplayStore.BOOKMARKS)
+                    : catalog.of(viewer.getUuid(), viewer.getUsername(), LISTED)).whenComplete((found, failed) -> {
+                cache.put(viewer.getUuid(), failed != null ? List.of() : found);
+                MinecraftServer.getSchedulerManager().scheduleNextTick(() -> reshow(viewer, page, favorites));
             });
             return screen.build();
         }
         if (games.isEmpty()) {
-            screen.item(31, v -> Entry.of(Material.PAPER).name("No Games Yet").text("Games you play will show up here!").render(v));
+            screen.item(31, v -> favorites
+                    ? Entry.of(Material.PAPER).name("No Favorites Yet").text("Right-click a replay to favorite it!").render(v)
+                    : Entry.of(Material.PAPER).name("No Games Yet").text("Games you play will show up here!").render(v));
             return screen.build();
         }
         return screen.pages(PAGE, games.size(), page, i -> v -> replay(v, games.get(i)),
-                i -> (v, click) -> click instanceof Click.Right ? bookmark(v, games.get(i), page) : watch(v, games.get(i)),
-                to -> replays(viewer, to)).build();
+                i -> (v, click) -> click instanceof Click.Right ? favorite(v, games.get(i), page, favorites) : watch(v, games.get(i)),
+                to -> replays(viewer, to, favorites)).build();
     }
 
-    private static @Nullable String bookmark(Player viewer, ReplayCatalog.Record game, int page) {
+    // the cached list changes in place: reloading it would flash the Loading clock
+    private static @Nullable String favorite(Player viewer, ReplayCatalog.Record game, int page, boolean favorites) {
         if (game.sample()) return "This is a sample replay!";
         if (!game.watchable()) return "This replay has expired.";
         Tapes.store().bookmark(viewer.getUuid(), game.id()).whenComplete((result, failed) ->
@@ -160,16 +173,34 @@ public final class MainMenu {
                         return;
                     }
                     switch (result) {
-                        case ADDED -> Msg.ok(viewer, "Bookmarked. It stays yours to watch after it would expire.");
-                        case REMOVED -> Msg.ok(viewer, "Bookmark removed.");
-                        case FULL -> Msg.fail(viewer, "You can bookmark " + ReplayStore.BOOKMARKS + " replays. Remove one first.");
-                        case MISSING -> Msg.fail(viewer, "Bookmarks need the replay database, which this server doesn't have.");
+                        case ADDED -> Msg.ok(viewer, "Added to your favorites. It stays yours to watch after it would expire.");
+                        case REMOVED -> Msg.ok(viewer, "Removed from your favorites.");
+                        case FULL -> Msg.fail(viewer, "You can favorite " + ReplayStore.BOOKMARKS + " replays. Remove one first.");
+                        case MISSING -> Msg.fail(viewer, "Favorites need the replay database, which this server doesn't have.");
                     }
-                    GAMES.remove(viewer.getUuid());
-                    Screen open = Screens.screen(viewer);
-                    if (open != null && "menu:replays".equals(open.key())) Screens.swap(viewer, replays(viewer, page));
+                    if (result != ReplayStore.Bookmark.ADDED && result != ReplayStore.Bookmark.REMOVED) return;
+                    boolean on = result == ReplayStore.Bookmark.ADDED;
+                    GAMES.computeIfPresent(viewer.getUuid(), (id, games) -> marked(games, game.id(), on));
+                    if (!favorites) FAVORITES.remove(viewer.getUuid());
+                    else FAVORITES.computeIfPresent(viewer.getUuid(), (id, games) -> on ? marked(games, game.id(), true)
+                            : games.stream().filter(g -> !g.id().equals(game.id())).toList());
+                    reshow(viewer, page, favorites);
                 }));
         return null;
+    }
+
+    private static void reshow(Player viewer, int page, boolean favorites) {
+        Screen open = Screens.screen(viewer);
+        if (open != null && "menu:replays".equals(open.key())) Screens.swap(viewer, replays(viewer, page, favorites));
+    }
+
+    private static List<ReplayCatalog.Record> marked(List<ReplayCatalog.Record> games, String id, boolean on) {
+        List<ReplayCatalog.Record> out = new ArrayList<>(games.size());
+        for (ReplayCatalog.Record g : games) {
+            out.add(!g.id().equals(id) ? g : new ReplayCatalog.Record(g.id(), g.code(), g.mode(), g.map(), g.playedAt(), g.lengthMillis(),
+                    g.sides(), g.winner(), g.sample(), g.watchable(), on));
+        }
+        return List.copyOf(out);
     }
 
     private static @Nullable String watch(Player viewer, ReplayCatalog.Record game) {
@@ -207,9 +238,9 @@ public final class MainMenu {
         }
         int more = game.sides().size() - shown.size();
         if (more > 0) entry.line(theme.prose("+" + more + (more == 1 ? " more team" : " more teams")));
-        if (game.bookmarked()) entry.line(theme.good("Bookmarked"));
+        if (game.bookmarked()) entry.line(theme.good("Favorite"));
         if (!game.watchable() && !game.sample()) return entry.action("Expired").render(viewer);
-        return entry.action("Click to watch!").action(game.bookmarked() ? "Right-click to remove the bookmark" : "Right-click to bookmark")
+        return entry.action("Click to watch!").action(game.bookmarked() ? "Right-click to unfavorite" : "Right-click to favorite")
                 .render(viewer);
     }
 
