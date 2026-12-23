@@ -190,6 +190,7 @@ public final class TestServer {
         // log file never sees
         MinecraftServer.getExceptionManager().setExceptionHandler(e -> LOGGER.error("unhandled", e));
         Shutdown.install();
+        tennacle.boot.Clocks.install(); // before the first world
 
         Mechanics.install();
         // loopback is also the PRODUCTION shape behind Velocity, so the bind alone is the wrong gate:
