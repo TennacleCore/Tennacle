@@ -1,5 +1,6 @@
 package tennacle.lobby;
 
+import io.github.term4.canvas.Canvas;
 import io.github.term4.archipelago.shard.ShardView;
 import io.github.term4.archipelago.testsupport.FakePlayer;
 import io.github.term4.archipelago.testsupport.HeadlessServerTest;
@@ -199,6 +200,23 @@ class LobbyHotbarTest extends HeadlessServerTest {
             later(p);
             press(p, new Click.Right(12));
             assertEquals(Audience.EVERYONE, Settings.LOBBY_CHAT.of(p.player));
+        } finally {
+            p.player.remove();
+        }
+    }
+
+    @Test
+    void lookPicked() throws InterruptedException {
+        FakePlayer p = FakePlayer.connect(instance, new Pos(54.5, 65, 0.5), "BarLook");
+        try {
+            assertFalse(Canvas.isFlat(p.player));
+            SettingsMenu.open(p.player);
+            press(p, new Click.Left(4));
+            assertTrue(Settings.legacyLook(p.player));
+            assertTrue(Canvas.isFlat(p.player), "a modern client in the 1.8 look");
+            later(p);
+            press(p, new Click.Left(4));
+            assertFalse(Canvas.isFlat(p.player));
         } finally {
             p.player.remove();
         }

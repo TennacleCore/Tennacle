@@ -29,6 +29,8 @@ import io.github.term4.polyp.platform.fixes.FixToggleConfig;
 import io.github.term4.polyp.platform.fixes.FixesConfig;
 import io.github.term4.polyp.platform.fixes.FixesSystem;
 import io.github.term4.polyp.platform.clientmods.Capability;
+import io.github.term4.polyp.platform.clientmods.ModContext;
+import io.github.term4.polyp.platform.clientmods.ModProfile;
 import io.github.term4.polyp.presets.Preset;
 import io.github.term4.polyp.entity.PrimedTnt;
 import io.github.term4.polyp.entity.DroppedItemEntity;
@@ -52,6 +54,10 @@ public final class Mechanics {
 
     /** The active preset - swap this ONE line to change the whole setup (mechanics profile + the primed-TNT entity, together). */
     public static final Preset PRESET = Preset.MMC18;
+    /** Listed to a player's mod to bind to games; plain eras until the server has looks of its own. */
+    public static final List<ModProfile> LOOKS = List.of(
+            new ModProfile("Tennacle 1.8", ModContext.Era.LEGACY_18, Map.of()),
+            new ModProfile("Tennacle Modern", ModContext.Era.MODERN, Map.of()));
 
     public static ExplosionSystem explosions;
     public static ProjectileSystem projectiles;
@@ -70,6 +76,8 @@ public final class Mechanics {
                         .modDebug(Config.flag("tennacle.mod-debug", false))
                         // the player's pick, 1.8's snap first; never modern's
                         .modChoices(Map.of(Capability.LEGACY_SNEAK_HEIGHT, Map.of("ease", List.of(0.0, 0.4))))
+                        // no era: the player's own looks outside a game
+                        .modContext(new ModContext("lobby", "Lobby", ModContext.Era.CUSTOM))
                         .build())
                 .set(MechanicsKeys.FIXES, FixesConfig.builder(FixesLegacy.config())
                         // OFF here, and it must stay off: the fix takes the placement listener slot the shard
@@ -107,6 +115,7 @@ public final class Mechanics {
         polyp.installViaBridge = true; // the proxies run the ViaBridge plugin
         polyp.init();
         polyp.profiles().setGlobal(profileOf(PRESET));
+        polyp.clientMods().profiles(player -> LOOKS);
 
         // vanilla placement rules (stairs, slabs, fences, doors, ...): registered on the BlockManager, so
         // both plain instances and shard-routed placements resolve them

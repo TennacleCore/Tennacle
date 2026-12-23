@@ -5,6 +5,7 @@ import io.github.term4.archipelago.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.Outcome;
 import io.github.term4.polyp.platform.clientmods.Capability;
+import io.github.term4.polyp.platform.clientmods.ModContext;
 import io.github.term4.polyp.platform.clientmods.mods.ProtocolMod;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
@@ -107,5 +108,11 @@ class ClientRulesTest extends HeadlessServerTest {
         } finally {
             a.player.remove();
         }
+    }
+
+    @Test
+    void gameNamesItself() {
+        ModContext boxing = Matches.compat(Matches.mode("boxing"), Platform.DEFAULT, null).modContext(null);
+        assertEquals(new ModContext("boxing", "Boxing", ModContext.Era.LEGACY_18), boxing);
     }
 }

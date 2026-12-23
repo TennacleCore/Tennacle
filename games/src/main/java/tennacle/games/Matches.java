@@ -45,6 +45,7 @@ import io.github.term4.polyp.mechanics.damage.DeathConfig;
 import io.github.term4.polyp.mechanics.explosion.ExplosionConfig;
 import io.github.term4.polyp.MechanicsProfile;
 import io.github.term4.polyp.config.KeySet;
+import io.github.term4.polyp.platform.clientmods.ModContext;
 import io.github.term4.polyp.platform.compatibility.CompatConfig;
 import net.minestom.server.codec.Codec;
 import net.minestom.server.coordinate.Pos;
@@ -389,7 +390,10 @@ public final class Matches {
         // every rule a match asks a client mod for is one its players may not refuse; compat/requiredRules narrows it
         profile.mutate(MechanicsKeys.COMPAT, compat -> {
             CompatConfig base = compat != null ? compat : Mechanics.polyp.profiles().global().get(MechanicsKeys.COMPAT);
-            return base == null || base.requiredRules != null ? compat : base.toBuilder().requiredRules(KeySet.ALL).build();
+            if (base == null) return compat;
+            CompatConfig.Builder game = base.toBuilder().modContext(new ModContext(mode.name(), mode.title(), Presets.era(preset, mode)));
+            if (base.requiredRules == null) game.requiredRules(KeySet.ALL);
+            return game.build();
         });
         return profile;
     }

@@ -13,6 +13,8 @@ import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import org.jetbrains.annotations.NotNull;
 import tennacle.games.matchmaking.Duels;
+import io.github.term4.canvas.board.Boards;
+import tennacle.lobby.Hotbar;
 import tennacle.lobby.Settings;
 import tennacle.social.Audience;
 import tennacle.social.Choice;
@@ -24,13 +26,21 @@ import tennacle.looks.GameSounds;
 
 import java.util.function.Function;
 
-/** The nether star: lobby sounds and chat, friend notices, and who may reach you how; each setting over its dye. */
+/** The nether star: the server's look, lobby sounds and chat, friend notices, and who may reach you how; each setting over its dye. */
 public final class SettingsMenu {
 
     private SettingsMenu() {}
 
     public static void open(@NotNull Player viewer) {
         Screen.Builder screen = Screen.rows(6).title(Component.text("Settings")).close(49);
+        screen.press(4, SettingsMenu::look, (v, click) -> {
+            if (Canvas.protocol(v) < Canvas.RGB_PROTOCOL) return null;
+            Settings.legacyLook(v, !Settings.legacyLook(v));
+            Boards.touch(v);
+            Hotbar.dress(v);
+            Screens.repaint(v);
+            return null;
+        });
         setting(screen, 10, SettingsMenu::sounds, v -> GameSounds.lobbyMuted(v) ? Material.GRAY_DYE : Material.LIME_DYE,
                 (v, click) -> {
                     GameSounds.lobbyMuted(v, !GameSounds.lobbyMuted(v));
@@ -73,6 +83,18 @@ public final class SettingsMenu {
                 .action(on ? "Click to disable!" : "Click to enable!");
         if (!on) entry.danger();
         return entry.render(viewer);
+    }
+
+    private static ItemStack look(Player viewer) {
+        Theme theme = Canvas.screenThemeFor(viewer);
+        boolean fixed = Canvas.protocol(viewer) < Canvas.RGB_PROTOCOL;
+        boolean legacy = fixed || Settings.legacyLook(viewer);
+        Entry entry = Entry.of(Material.PAINTING).name("Chat and Menu Look")
+                .text("Change how the server draws its chat, menus and scoreboard.").line(theme.prose("Options:"));
+        entry.line(!legacy ? theme.good("➠ Modern") : theme.prose("   ").append(Component.text("Modern", NamedTextColor.WHITE)));
+        entry.line(legacy ? theme.good("➠ Legacy") : theme.prose("   ").append(Component.text("Legacy", NamedTextColor.WHITE)));
+        if (fixed) return entry.line(theme.prose("Your version can only show Legacy.")).render(viewer);
+        return entry.action("Click to change!").render(viewer);
     }
 
     private static ItemStack notices(Player viewer) {

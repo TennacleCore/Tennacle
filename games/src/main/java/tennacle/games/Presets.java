@@ -9,7 +9,9 @@ import io.github.term4.grotto.state.Scope;
 import io.github.term4.grotto.state.StateKey;
 import io.github.term4.polyp.MechanicsKeys;
 import io.github.term4.polyp.MechanicsProfile;
+import io.github.term4.polyp.platform.clientmods.ModContext;
 import io.github.term4.polyp.presets.Preset;
+import tennacle.boot.Mechanics;
 import net.minestom.server.codec.Codec;
 import org.jetbrains.annotations.NotNull;
 
@@ -54,6 +56,14 @@ public final class Presets implements GameModule {
         }
         throw new IllegalStateException("match.mechanics '" + name + "' is not a preset - one of "
                 + Arrays.stream(Preset.values()).map(p -> p.name().toLowerCase(Locale.ROOT)).toList());
+    }
+
+    /** The era a client mod is told the mode's games are in under the preset {@code asked} names. */
+    public static ModContext.@NotNull Era era(@NotNull String asked, @NotNull Mode mode) {
+        String name = mode.mechanicsFor(asked);
+        if (name.isEmpty()) return Mechanics.PRESET.era();
+        for (Preset preset : Preset.values()) if (preset.name().equalsIgnoreCase(name)) return preset.era();
+        return ModContext.Era.CUSTOM;
     }
 
     @Override
