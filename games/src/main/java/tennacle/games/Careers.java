@@ -57,6 +57,10 @@ public final class Careers {
         }
     }
 
+    public static @NotNull VaultKey<Integer> key(@NotNull String owner, @NotNull String stat) {
+        return VaultKey.of(StatKeys.id(owner, stat), net.minestom.server.codec.Codec.INT, 0);
+    }
+
     public static final class Builder {
         private final String title;
         private final String family;
@@ -111,7 +115,7 @@ public final class Careers {
 
         public @NotNull Card build() {
             List<VaultKey<Integer>> keys = stats.stream()
-                    .map(stat -> VaultKey.of(family + ":" + stat, net.minestom.server.codec.Codec.INT, 0)).toList();
+                    .map(stat -> key(family, stat)).toList();
             return new Card(title, keys, List.copyOf(rows), detail);
         }
 

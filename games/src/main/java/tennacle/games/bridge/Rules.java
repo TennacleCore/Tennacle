@@ -62,7 +62,7 @@ public final class Rules implements GameModule, Building.Owner {
 
     private @Nullable Building building;
 
-    static final String REFIT_ALARM = "bridge:refit";
+    static final String REFIT_ALARM = Bridge.ID + ":refit";
     private static final Sound ARROW_BACK =
             Sound.sound(SoundEvent.ENTITY_ITEM_PICKUP, Sound.Source.MASTER, 1f, 1f);
 
@@ -188,7 +188,7 @@ public final class Rules implements GameModule, Building.Owner {
     }
 
     /** The kit back on a fresh body, the quiver reset - after a respawn and after a goal. */
-    private static final String FIREWORK_ALARM = "bridge:fireworks";
+    private static final String FIREWORK_ALARM = Bridge.ID + ":fireworks";
 
     // the middle of the center marker, a few blocks up
     private static Pos center(Game game) {

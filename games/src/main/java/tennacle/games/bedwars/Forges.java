@@ -55,7 +55,7 @@ final class Forges implements GameModule {
     /** The first fill's iron cap. */
     static final StateKey<Integer> BOOST_CAP = StateKey.of("forge.boost.cap", Codec.INT, 64);
 
-    private static final String BOOST_ALARM = "bedwars:boost";
+    private static final String BOOST_ALARM = BedWars.ID + ":boost";
     private static final long FIRST = 10; // captured: the first iron and gold 4 to 12 ticks after the start
     private static final ItemStack IRON = ItemStack.of(Material.IRON_INGOT);
     private static final ItemStack GOLD = ItemStack.of(Material.GOLD_INGOT);

@@ -1,6 +1,7 @@
 package tennacle.games.stats;
 
 import io.github.term4.grotto.Game;
+import tennacle.storage.StatKeys;
 import io.github.term4.grotto.GameModule;
 import io.github.term4.grotto.Outcome;
 import io.github.term4.grotto.modules.combat.KillCredit;
@@ -214,12 +215,12 @@ public final class Tally implements GameModule {
             sheet.put(draw ? "draws" : win ? "wins" : "losses", 1L);
             Map<String, Long> deltas = new HashMap<>();
             sheet.forEach((stat, value) -> {
-                lines.add(new MatchStore.Line(player, family + ":" + stat, value));
-                deltas.put(family + ":" + stat, value);
-                deltas.put(mode + ":" + stat, value);
+                lines.add(new MatchStore.Line(player, StatKeys.id(family, stat), value));
+                deltas.put(StatKeys.id(family, stat), value);
+                deltas.put(StatKeys.id(mode, stat), value);
             });
             pairs.getOrDefault(player, Map.of()).forEach((other, stats) -> stats.forEach((stat, value) ->
-                    pairLines.add(new MatchStore.Pair(player, other, family + ":" + stat, value))));
+                    pairLines.add(new MatchStore.Pair(player, other, StatKeys.id(family, stat), value))));
             write(player, deltas, draw ? null : win);
         });
         MatchStore store = matches;

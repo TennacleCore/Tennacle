@@ -140,36 +140,40 @@ public final class BedWars {
         public String title() { return NAME + " " + label; }
     }
 
-    public static final Variant SOLO = new Variant("solo", "Solo", "bedwars-solo"), DOUBLES = new Variant("doubles", "Doubles", "bedwars-doubles"),
-            THREES = new Variant("3s", "3v3v3v3", "bedwars-3v3v3v3"), FOURS = new Variant("4s", "4v4v4v4", "bedwars-4v4v4v4");
+    public static final Variant SOLO = new Variant("solo", "Solo", ID + "-solo"), DOUBLES = new Variant("doubles", "Doubles", ID + "-doubles"),
+            THREES = new Variant("3s", "3v3v3v3", ID + "-3v3v3v3"), FOURS = new Variant("4s", "4v4v4v4", ID + "-4v4v4v4");
     public static final List<Variant> VARIANTS = List.of(SOLO, DOUBLES, THREES, FOURS);
 
     /** The side's bed, both blocks, in the OWNING team's group. */
-    public static final MarkerKey<RegionMarker> BED = MarkerKey.region("bedwars:bed");
+    public static final MarkerKey<RegionMarker> BED = MarkerKey.region(ID + ":bed");
     /** The side's base, where nothing is placed. */
-    public static final MarkerKey<RegionMarker> BASE = MarkerKey.region("bedwars:base");
+    public static final MarkerKey<RegionMarker> BASE = MarkerKey.region(ID + ":base");
     /** The waiting room, gone at the start. */
-    public static final MarkerKey<RegionMarker> LOBBY = MarkerKey.region("bedwars:lobby");
+    public static final MarkerKey<RegionMarker> LOBBY = MarkerKey.region(ID + ":lobby");
     /** The waiting room, once, in its own arena; the maps carry the marker alone. */
     static final HotArena ROOMS = HotArena.of("rooms");
     /** Highest placeable Y. */
-    public static final MarkerKey<LimitMarker> HEIGHT = MarkerKey.limit("bedwars:height");
+    public static final MarkerKey<LimitMarker> HEIGHT = MarkerKey.limit(ID + ":height");
     /** Lowest placeable Y. */
-    public static final MarkerKey<LimitMarker> FLOOR = MarkerKey.limit("bedwars:floor");
+    public static final MarkerKey<LimitMarker> FLOOR = MarkerKey.limit(ID + ":floor");
     /** The kill plane. */
-    public static final MarkerKey<LimitMarker> VOID = MarkerKey.limit("bedwars:void");
+    public static final MarkerKey<LimitMarker> VOID = MarkerKey.limit(ID + ":void");
     /** {@code radius}: a block goes in while its distance from 0,0 is under it, at every height. */
-    public static final MarkerKey<DataMarker> RADIUS = MarkerKey.data("bedwars:radius");
+    public static final MarkerKey<DataMarker> RADIUS = MarkerKey.data(ID + ":radius");
     /** Where the side's gold and emeralds drop. */
-    public static final MarkerKey<PointMarker> FORGE = MarkerKey.point("bedwars:forge");
+    public static final MarkerKey<PointMarker> FORGE = MarkerKey.point(ID + ":forge");
     /** Where its iron drops; the payload counts each mode's spawners there. */
-    public static final MarkerKey<PointMarker> FORGE_IRON = MarkerKey.point("bedwars:forge-iron");
-    public static final MarkerKey<PointMarker> DIAMOND = MarkerKey.point("bedwars:diamond");
-    public static final MarkerKey<PointMarker> EMERALD = MarkerKey.point("bedwars:emerald");
+    public static final MarkerKey<PointMarker> FORGE_IRON = MarkerKey.point(ID + ":forge-iron");
+    /** The map's middle, drawn on the Bed Wars Zones page: {@code cx, cz, rx, rz}. */
+    public static final MarkerKey<DataMarker> MID = MarkerKey.data(ID + ":mid");
+    /** How near a generator counts as at it: {@code diamond, emerald}. */
+    public static final MarkerKey<DataMarker> REACH = MarkerKey.data(ID + ":reach");
+    public static final MarkerKey<PointMarker> DIAMOND = MarkerKey.point(ID + ":diamond");
+    public static final MarkerKey<PointMarker> EMERALD = MarkerKey.point(ID + ":emerald");
     /** Where the side's item shopkeeper stands. */
-    public static final MarkerKey<PointMarker> SHOP = MarkerKey.point("bedwars:shop");
+    public static final MarkerKey<PointMarker> SHOP = MarkerKey.point(ID + ":shop");
     /** Where the side's upgrades shopkeeper stands. */
-    public static final MarkerKey<PointMarker> UPGRADES = MarkerKey.point("bedwars:upgrades");
+    public static final MarkerKey<PointMarker> UPGRADES = MarkerKey.point(ID + ":upgrades");
 
     public static final StateKey<Integer> KILLS = StateKey.of("ledger.bedwars.kills", Codec.INT, 0, true);
     public static final StateKey<Integer> DEATHS = StateKey.of("ledger.bedwars.deaths", Codec.INT, 0, true);
@@ -180,13 +184,13 @@ public final class BedWars {
     static final Lives.Counters COUNTERS = new Lives.Counters(KILLS, DEATHS, FINAL_KILLS, FINAL_DEATHS);
 
     // career truth, in the vault
-    public static final VaultKey<Integer> CAREER_KILLS = VaultKey.of("bedwars:kills", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_DEATHS = VaultKey.of("bedwars:deaths", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_FINAL_KILLS = VaultKey.of("bedwars:final-kills", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_FINAL_DEATHS = VaultKey.of("bedwars:final-deaths", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_BEDS = VaultKey.of("bedwars:beds-broken", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_WINS = VaultKey.of("bedwars:wins", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_LOSSES = VaultKey.of("bedwars:losses", Codec.INT, 0);
+    public static final VaultKey<Integer> CAREER_KILLS = Careers.key(ID, "kills");
+    public static final VaultKey<Integer> CAREER_DEATHS = Careers.key(ID, "deaths");
+    public static final VaultKey<Integer> CAREER_FINAL_KILLS = Careers.key(ID, "final-kills");
+    public static final VaultKey<Integer> CAREER_FINAL_DEATHS = Careers.key(ID, "final-deaths");
+    public static final VaultKey<Integer> CAREER_BEDS = Careers.key(ID, "beds-broken");
+    public static final VaultKey<Integer> CAREER_WINS = Careers.key(ID, "wins");
+    public static final VaultKey<Integer> CAREER_LOSSES = Careers.key(ID, "losses");
 
     private static final ItemStack SWORD = Kit.unbreakable(ItemStack.of(Material.WOODEN_SWORD));
 
@@ -403,7 +407,7 @@ public final class BedWars {
     private static void mode(String name, @Nullable String play, String label, String spawners, String tag, int teams, int size) {
         boolean duel = play == null;
         MapPool arena = MapPool.of(tag).under(ID)
-                .requires(a -> a.meta().tags().contains("bedwars-guessed") ? "a capture: it is a guess throughout" : null);
+                .requires(a -> a.meta().tags().contains(ID + "-guessed") ? "a capture: it is a guess throughout" : null);
         GameType.Builder builder = GameType.builder(name)
                 .slots(SlotLayout.groups(Markers.SPAWN, Parties.MAX))
                 .teams(a -> duel ? redGreenFirst(Palette.teams(a, Markers.SPAWN, DEFAULTS)) : Palette.teams(a, Markers.SPAWN, DEFAULTS))

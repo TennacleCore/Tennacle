@@ -130,7 +130,7 @@ public final class Drill {
 
     // before the first login
     static void register() {
-        store = PlayerPrefs.register(VaultKey.of("practice:drill", Codec.STRING, ""), Drill::decode, Drill::encode);
+        store = PlayerPrefs.register(VaultKey.of(Practice.ID + ":drill", Codec.STRING, ""), Drill::decode, Drill::encode);
     }
 
     public static @NotNull Drill of(@NotNull Player player) {

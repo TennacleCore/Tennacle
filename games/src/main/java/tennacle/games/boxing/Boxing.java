@@ -97,9 +97,9 @@ public final class Boxing {
     private static final Map<String, Ruleset> VARIANTS = Presets.variants(BASE);
 
     // career truth, in the vault
-    public static final VaultKey<Integer> CAREER_HITS = VaultKey.of("boxing:career-hits", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_SPRINT = VaultKey.of("boxing:career-sprint-hits", Codec.INT, 0);
-    public static final VaultKey<Integer> CAREER_COMBO = VaultKey.of("boxing:career-best-combo", Codec.INT, 0);
+    public static final VaultKey<Integer> CAREER_HITS = Careers.key(ID, "career-hits");
+    public static final VaultKey<Integer> CAREER_SPRINT = Careers.key(ID, "career-sprint-hits");
+    public static final VaultKey<Integer> CAREER_COMBO = Careers.key(ID, "career-best-combo");
 
     // deals nothing (amount is zeroed) - it's the 1.8 block-hit sprint-reset tool
     private static final ItemStack SWORD = Kit.unbreakable(ItemStack.of(Material.DIAMOND_SWORD)

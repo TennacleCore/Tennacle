@@ -59,7 +59,7 @@ public final class BedwarsMaps {
     private static final Map<Integer, List<String>> TAGS = Map.of(
             8, List.of(BedWars.ID, BedWars.SOLO.tag(), BedWars.DOUBLES.tag()),
             4, List.of(BedWars.ID, BedWars.THREES.tag(), BedWars.FOURS.tag()),
-            2, List.of(BedWars.ID, "bedwars-4v4"));
+            2, List.of(BedWars.ID, BedWars.ID + "-4v4"));
 
     private BedwarsMaps() {}
 
@@ -104,7 +104,7 @@ public final class BedwarsMaps {
                     System.out.println(name + ": no " + zipName + " under " + archive);
                     continue;
                 }
-                String id = "bedwars-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+                String id = BedWars.ID + "-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
                 byte[] arena = build(id, map, world(zip, map));
                 Files.write(out.resolve(id + ".bncl"), arena);
                 written++;
@@ -170,7 +170,7 @@ public final class BedwarsMaps {
         // a map no capture recorded is a guess throughout, tagged so a rotation can leave it out
         boolean guessed = !map.has("status") || !map.get("status").getAsString().equals("captured");
         List<String> tags = new ArrayList<>(TAGS.getOrDefault(map.get("teams").getAsInt(), List.of(BedWars.ID)));
-        if (guessed) tags.add("bedwars-guessed");
+        if (guessed) tags.add(BedWars.ID + "-guessed");
         ListBinaryTag.Builder<StringBinaryTag> needs = ListBinaryTag.builder(BinaryTagTypes.STRING);
         if (map.has("needs capture")) {
             for (JsonElement need : map.getAsJsonArray("needs capture")) needs.add(StringBinaryTag.stringBinaryTag(need.getAsString()));
@@ -185,7 +185,7 @@ public final class BedwarsMaps {
         if (lobby != null) {
             Vec spawn = vec(lobby.getAsJsonArray("spawn"));
             builder.spawn(new Pos(spawn.x(), spawn.y(), spawn.z(), 180, 0));
-            builder.marker(new RegionMarker("bedwars:lobby", "", "", block(lobby.getAsJsonArray("min")), block(lobby.getAsJsonArray("max"))));
+            builder.marker(new RegionMarker(BedWars.LOBBY.id(), "", "", block(lobby.getAsJsonArray("min")), block(lobby.getAsJsonArray("max"))));
         }
         for (Marker marker : markers(map)) builder.marker(marker);
         return builder.build();
@@ -219,8 +219,8 @@ public final class BedwarsMaps {
                 Map<String, Vec> forges = new java.util.HashMap<>();
                 Map<String, Vec> beds = new java.util.HashMap<>();
                 for (Marker marker : manifest.markers()) {
-                    if (marker instanceof PointMarker point && point.key().equals("bedwars:forge")) forges.put(point.group(), point.point());
-                    if (marker instanceof RegionMarker bed && bed.key().equals("bedwars:bed")) beds.put(bed.group(), middle(bed.bounds()));
+                    if (marker instanceof PointMarker point && point.key().equals(BedWars.FORGE.id())) forges.put(point.group(), point.point());
+                    if (marker instanceof RegionMarker bed && bed.key().equals(BedWars.BED.id())) beds.put(bed.group(), middle(bed.bounds()));
                 }
                 List<Marker> markers = new ArrayList<>();
                 boolean moved = false;
@@ -260,20 +260,20 @@ public final class BedwarsMaps {
             JsonObject map = element.getAsJsonObject();
             if (!map.get("done").getAsBoolean()) continue;
             String name = map.get("map").getAsString();
-            Path arena = dir.resolve("bedwars-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-") + ".bncl");
+            Path arena = dir.resolve(BedWars.ID + "-" + name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-") + ".bncl");
             if (!Files.exists(arena)) continue;
             byte[] before = Files.readAllBytes(arena);
             Map<String, byte[]> entries = new java.util.LinkedHashMap<>(ArenaContainer.unpack(before));
             ArenaManifest manifest = ArenaManifest.fromBytes(entries.get(ArenaContainer.MANIFEST));
             List<Marker> markers = new ArrayList<>();
             for (Marker marker : manifest.markers()) {
-                if (!marker.key().equals("bedwars:mid") && !marker.key().equals("bedwars:reach")) markers.add(marker);
+                if (!marker.key().equals(BedWars.MID.id()) && !marker.key().equals(BedWars.REACH.id())) markers.add(marker);
             }
-            markers.add(new DataMarker("bedwars:reach", "", "", CompoundBinaryTag.builder()
+            markers.add(new DataMarker(BedWars.REACH.id(), "", "", CompoundBinaryTag.builder()
                     .putDouble("diamond", reach(map, reach, "diamond")).putDouble("emerald", reach(map, reach, "emerald")).build(), 1));
             JsonObject middle = object(map, "middle");
             if (middle != null) {
-                markers.add(new DataMarker("bedwars:mid", "", "", CompoundBinaryTag.builder()
+                markers.add(new DataMarker(BedWars.MID.id(), "", "", CompoundBinaryTag.builder()
                         .putDouble("cx", middle.get("cx").getAsDouble()).putDouble("cz", middle.get("cz").getAsDouble())
                         .putDouble("rx", middle.get("rx").getAsDouble()).putDouble("rz", middle.get("rz").getAsDouble()).build(), 1));
             }
@@ -302,7 +302,7 @@ public final class BedwarsMaps {
             String group = String.valueOf(TEAMS.indexOf(team) + 1);
             JsonObject bed = base.getAsJsonObject("bed");
             BlockVec head = block(bed.getAsJsonArray("head")), foot = block(bed.getAsJsonArray("foot"));
-            out.add(new RegionMarker("bedwars:bed", group, "", head, foot));
+            out.add(new RegionMarker(BedWars.BED.id(), group, "", head, foot));
             out.add(new DataMarker(Teams.KEY, group, "", teamLook(team), 1));
             Vec spawn = base.has("spawn") ? vec(base.getAsJsonArray("spawn")) : null;
             Vec forge = base.has("forge") ? vec(base.getAsJsonArray("forge")) : null;
@@ -310,36 +310,36 @@ public final class BedwarsMaps {
                 float yaw = facing(spawn, forge, head.add(0.5, 0, 0.5));
                 out.add(new PosMarker(Markers.SPAWN.id(), group, "", new Pos(spawn.x(), spawn.y(), spawn.z(), yaw, 0)));
             }
-            if (forge != null) out.add(new PointMarker("bedwars:forge", group, "", forge));
+            if (forge != null) out.add(new PointMarker(BedWars.FORGE.id(), group, "", forge));
             if (base.has("forge iron")) {
                 for (JsonElement point : base.getAsJsonArray("forge iron")) {
                     JsonObject iron = point.getAsJsonObject();
-                    out.add(new PointMarker("bedwars:forge-iron", group, "", vec(iron.getAsJsonArray("at")),
+                    out.add(new PointMarker(BedWars.FORGE_IRON.id(), group, "", vec(iron.getAsJsonArray("at")),
                             spawners(iron.getAsJsonObject("spawners")), 1));
                 }
             }
-            if (base.has("item shop")) out.add(new PointMarker("bedwars:shop", group, "", standing(vec(base.getAsJsonArray("item shop")))));
-            if (base.has("upgrades")) out.add(new PointMarker("bedwars:upgrades", group, "", standing(vec(base.getAsJsonArray("upgrades")))));
+            if (base.has("item shop")) out.add(new PointMarker(BedWars.SHOP.id(), group, "", standing(vec(base.getAsJsonArray("item shop")))));
+            if (base.has("upgrades")) out.add(new PointMarker(BedWars.UPGRADES.id(), group, "", standing(vec(base.getAsJsonArray("upgrades")))));
             if (box != null && spawn != null && forge != null) out.add(baseBox(group, spawn, forge, box));
         }
         JsonObject generators = map.getAsJsonObject("generator points");
         for (String kind : List.of("diamond", "emerald")) {
             for (JsonElement element : generators.getAsJsonArray(kind)) {
-                out.add(new PointMarker("bedwars:" + kind, "", "", vec(element.getAsJsonArray())));
+                out.add(new PointMarker(BedWars.ID + ":" + kind, "", "", vec(element.getAsJsonArray())));
             }
         }
         JsonObject build = object(map, "build");
         if (build != null) {
             // maxBuild is the first height refused
-            if (build.has("maxBuild")) out.add(new LimitMarker("bedwars:height", "", "", null, build.get("maxBuild").getAsDouble() - 1, null));
-            if (build.has("minBuild")) out.add(new LimitMarker("bedwars:floor", "", "", null, build.get("minBuild").getAsDouble(), null));
+            if (build.has("maxBuild")) out.add(new LimitMarker(BedWars.HEIGHT.id(), "", "", null, build.get("maxBuild").getAsDouble() - 1, null));
+            if (build.has("minBuild")) out.add(new LimitMarker(BedWars.FLOOR.id(), "", "", null, build.get("minBuild").getAsDouble(), null));
             // a circle round 0,0 through block coordinates: a block goes in while its distance is under it
             if (build.has("buildRadius")) {
-                out.add(new DataMarker("bedwars:radius", "", "", CompoundBinaryTag.builder()
+                out.add(new DataMarker(BedWars.RADIUS.id(), "", "", CompoundBinaryTag.builder()
                         .putDouble("radius", build.get("buildRadius").getAsDouble()).build(), 1));
             }
         }
-        out.add(new LimitMarker("bedwars:void", "", "", null, 0.0, null));
+        out.add(new LimitMarker(BedWars.VOID.id(), "", "", null, 0.0, null));
         return out;
     }
 
@@ -356,7 +356,7 @@ public final class BedwarsMaps {
         BlockVec center = new BlockVec(spawn.blockX(), spawn.blockY(), spawn.blockZ());
         BlockVec min = alongX ? center.sub(lo, down, across) : center.sub(across, down, lo);
         BlockVec max = alongX ? center.add(hi, up, across) : center.add(across, up, hi);
-        return new RegionMarker("bedwars:base", group, "", min, max);
+        return new RegionMarker(BedWars.BASE.id(), group, "", min, max);
     }
 
     private static int side(JsonObject box, String name, int even) {

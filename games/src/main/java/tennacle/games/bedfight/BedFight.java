@@ -80,21 +80,21 @@ public final class BedFight {
     public static final String ID = "bedfight", NAME = "Bed Fight";
 
     /** The side's bed, both blocks, in the OWNING team's group. */
-    public static final MarkerKey<RegionMarker> BED = MarkerKey.region("bedfight:bed");
+    public static final MarkerKey<RegionMarker> BED = MarkerKey.region(ID + ":bed");
     /** Where building is allowed at all: a flat box is an X/Z slice under the band, multi-box for odd shapes. */
-    public static final MarkerKey<RegionMarker> BUILD = MarkerKey.region("bedfight:build");
+    public static final MarkerKey<RegionMarker> BUILD = MarkerKey.region(ID + ":build");
     /** The map's own blocks a seat may take apart, in the OWNING team's group - the wool around a bed, multi-box
      *  for odd shapes. Everywhere else only what a seat placed itself comes back up. */
-    public static final MarkerKey<RegionMarker> DEFENSE = MarkerKey.region("bedfight:defense");
+    public static final MarkerKey<RegionMarker> DEFENSE = MarkerKey.region(ID + ":defense");
     /** The line the map is symmetric about, for what asks which half a seat is standing in; a map naming none
      *  is read from the origin. Bloom's shared {@code center}, the same one bridge's arms sit either side of. */
     public static final MarkerKey<RegionMarker> CENTER = tennacle.games.map.Center.MARKER;
     /** Highest placeable Y. */
-    public static final MarkerKey<LimitMarker> HEIGHT = MarkerKey.limit("bedfight:height");
+    public static final MarkerKey<LimitMarker> HEIGHT = MarkerKey.limit(ID + ":height");
     /** Lowest placeable Y. */
-    public static final MarkerKey<LimitMarker> FLOOR = MarkerKey.limit("bedfight:floor");
+    public static final MarkerKey<LimitMarker> FLOOR = MarkerKey.limit(ID + ":floor");
     /** The kill plane. */
-    public static final MarkerKey<LimitMarker> VOID = MarkerKey.limit("bedfight:void");
+    public static final MarkerKey<LimitMarker> VOID = MarkerKey.limit(ID + ":void");
 
     public static final StateKey<Integer> KILLS = StateKey.of("ledger.bedfight.kills", Codec.INT, 0, true);
     public static final StateKey<Integer> DEATHS = StateKey.of("ledger.bedfight.deaths", Codec.INT, 0, true);

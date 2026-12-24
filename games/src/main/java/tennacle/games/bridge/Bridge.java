@@ -98,17 +98,17 @@ public final class Bridge {
     public static final String ID = "bridge", NAME = "Bridge";
 
     /** Group = the DEFENDING team; scoring is entering the goal whose group is not yours. */
-    public static final MarkerKey<RegionMarker> GOAL = MarkerKey.region("bridge:goal");
+    public static final MarkerKey<RegionMarker> GOAL = MarkerKey.region(ID + ":goal");
     /** The caged round-start spot per team (rounds begin and re-cage here); slots seat off it too. */
-    public static final MarkerKey<PosMarker> CAGE = MarkerKey.pos("bridge:cage");
+    public static final MarkerKey<PosMarker> CAGE = MarkerKey.pos(ID + ":cage");
     /** Post-death spawn per team. */
-    public static final MarkerKey<PosMarker> RESPAWN = MarkerKey.pos("bridge:respawn");
+    public static final MarkerKey<PosMarker> RESPAWN = MarkerKey.pos(ID + ":respawn");
     /** Horizontal build slices (multi-box for non-square shapes); Y never gates here - see the band. */
-    public static final MarkerKey<RegionMarker> BUILD = MarkerKey.region("bridge:build");
+    public static final MarkerKey<RegionMarker> BUILD = MarkerKey.region(ID + ":build");
     /** Highest placeable Y - the starter ships y=99 (y=100, the texture-pack line, is the first refused row). */
-    public static final MarkerKey<LimitMarker> HEIGHT = MarkerKey.limit("bridge:height");
+    public static final MarkerKey<LimitMarker> HEIGHT = MarkerKey.limit(ID + ":height");
     /** The kill plane - the starter ships y=80. */
-    public static final MarkerKey<LimitMarker> VOID = MarkerKey.limit("bridge:void");
+    public static final MarkerKey<LimitMarker> VOID = MarkerKey.limit(ID + ":void");
     // the Bloom-authored bridge geometry: the build band derives from these (underside .. top + height - 1)
     public static final MarkerKey<RegionMarker> SECTION = MarkerKey.region("section");
     public static final MarkerKey<RegionMarker> CENTER = MarkerKey.region("center");
@@ -121,7 +121,7 @@ public final class Bridge {
     /** A seat's own goals; {@link #GOALS} is the team's. */
     public static final StateKey<Integer> SCORED = StateKey.of("ledger.bridge.scored", Codec.INT, 0, true);
     /** The player's cage cosmetic: a variant group in the cages arena; "" = default. */
-    public static final VaultKey<String> CAGE_CHOICE = VaultKey.of("bridge:cage", Codec.STRING, "");
+    public static final VaultKey<String> CAGE_CHOICE = VaultKey.of(ID + ":cage", Codec.STRING, "");
 
     private static final ItemStack SWORD = Kit.unbreakable(ItemStack.of(Material.IRON_SWORD));
     private static final ItemStack BOW = Kit.unbreakable(ItemStack.of(Material.BOW));

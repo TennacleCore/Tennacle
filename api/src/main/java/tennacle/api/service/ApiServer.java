@@ -21,6 +21,7 @@ import tennacle.net.Network;
 import tennacle.net.RateLimiter;
 import tennacle.net.Topics;
 import tennacle.postgres.Database;
+import tennacle.storage.StatKeys;
 import tennacle.postgres.PgApiKeys;
 import tennacle.postgres.PgDirectory;
 import tennacle.postgres.PgReplayCatalog;
@@ -304,8 +305,8 @@ public final class ApiServer {
 
     // /stats shows names without career-; V6 dropped it from Bed Wars' ids, other modes still carry it
     private JsonElement leaderboard(String mode, String stat, int limit) {
-        List<StatStore.Standing> top = stats.top(mode + ":" + stat, limit).join();
-        if (top.isEmpty()) top = stats.top(mode + ":career-" + stat, limit).join();
+        List<StatStore.Standing> top = stats.top(StatKeys.id(mode, stat), limit).join();
+        if (top.isEmpty()) top = stats.top(StatKeys.id(mode, "career-" + stat), limit).join();
         Map<UUID, Directory.Entry> names = directory.byIds(top.stream().map(StatStore.Standing::player).toList()).join();
         JsonArray ranks = new JsonArray();
         for (int i = 0; i < top.size(); i++) {

@@ -125,18 +125,18 @@ public final class ScrimsMaps {
             JsonObject side = element.getAsJsonObject();
             String group = String.valueOf(TEAMS.indexOf(side.get("team").getAsString()) + 1);
             if (group.equals("0")) throw new IllegalArgumentException("a side on team " + side.get("team"));
-            builder.marker(new PosMarker("bridge:cage", group, "", pos(side.getAsJsonArray("cage"))));
-            builder.marker(new PosMarker("bridge:respawn", group, "", pos(side.getAsJsonArray("respawn"))));
-            builder.marker(region("bridge:goal", group, side.getAsJsonObject("goal")));
+            builder.marker(new PosMarker(Bridge.CAGE.id(), group, "", pos(side.getAsJsonArray("cage"))));
+            builder.marker(new PosMarker(Bridge.RESPAWN.id(), group, "", pos(side.getAsJsonArray("respawn"))));
+            builder.marker(region(Bridge.GOAL.id(), group, side.getAsJsonObject("goal")));
             builder.marker(region("section", group, side.getAsJsonObject("section")));
         }
         List<RegionMarker.Cuboid> build = new ArrayList<>(); // flat slices: the band gates y
         for (var box : map.getAsJsonArray("build")) build.add(cuboid(box.getAsJsonObject()));
-        builder.marker(new RegionMarker("bridge:build", "", "", build, null, 0));
+        builder.marker(new RegionMarker(Bridge.BUILD.id(), "", "", build, null, 0));
         builder.marker(region("center", "", map.getAsJsonObject("center")));
         builder.marker(region(Markers.BOUNDS.id(), "", map.getAsJsonObject("bounds")));
-        builder.marker(new LimitMarker("bridge:height", "pinned", "", null, map.get("height").getAsDouble(), null));
-        builder.marker(new LimitMarker("bridge:void", "", "", null, map.get("void").getAsDouble(), null));
+        builder.marker(new LimitMarker(Bridge.HEIGHT.id(), "pinned", "", null, map.get("height").getAsDouble(), null));
+        builder.marker(new LimitMarker(Bridge.VOID.id(), "", "", null, map.get("void").getAsDouble(), null));
         builder.marker(new DataMarker("bloom:starter", "", "", CompoundBinaryTag.builder().putString("s", Bridge.ID).build(), 1));
         return builder.build();
     }

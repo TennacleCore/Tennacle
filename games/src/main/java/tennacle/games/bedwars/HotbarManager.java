@@ -45,8 +45,8 @@ final class HotbarManager {
             new Category("potions", "Potions", Material.BREWING_STAND, Tab.POTIONS),
             new Category("utility", "Utility", Material.CRAFTING_TABLE, Tab.UTILITY));
 
-    private static final Tag<String> HELD = Tag.String("bedwars:hotbar-pick");
-    private static final Tag<Boolean> AFTER = Tag.Transient("bedwars:hotbar-after");
+    private static final Tag<String> HELD = Tag.String(BedWars.ID + ":hotbar-pick");
+    private static final Tag<Boolean> AFTER = Tag.Transient(BedWars.ID + ":hotbar-after");
 
     private HotbarManager() {}
 

@@ -33,10 +33,6 @@ import java.util.UUID;
  */
 final class Places implements Tally.Sampler, Tally.Closes {
 
-    /** The map's middle, drawn on the Bed Wars Zones page: {@code cx, cz, rx, rz}. */
-    static final MarkerKey<DataMarker> MID = MarkerKey.data("bedwars:mid");
-    /** How near a generator counts as at it: {@code diamond, emerald}. */
-    static final MarkerKey<DataMarker> REACH = MarkerKey.data("bedwars:reach");
     private static final double DEFAULT_REACH = 8;
     // a few blocks from the bed, for both the guard and the enemy they guard against
     private static final double GUARD = 6;
@@ -94,11 +90,11 @@ final class Places implements Tally.Sampler, Tally.Closes {
 
     private void read(Game game) {
         bases = game.arena().markers(BedWars.BASE);
-        List<DataMarker> mid = game.arena().markers(MID);
+        List<DataMarker> mid = game.arena().markers(BedWars.MID);
         middle = mid.isEmpty() ? null : mid.getFirst().payload();
         diamonds = game.arena().markers(BedWars.DIAMOND).stream().map(PointMarker::point).map(Point.class::cast).toList();
         emeralds = game.arena().markers(BedWars.EMERALD).stream().map(PointMarker::point).map(Point.class::cast).toList();
-        List<DataMarker> reach = game.arena().markers(REACH);
+        List<DataMarker> reach = game.arena().markers(BedWars.REACH);
         CompoundBinaryTag set = reach.isEmpty() ? CompoundBinaryTag.empty() : reach.getFirst().payload();
         diamondReach = set.keySet().contains("diamond") ? set.getDouble("diamond") : DEFAULT_REACH;
         emeraldReach = set.keySet().contains("emerald") ? set.getDouble("emerald") : DEFAULT_REACH;

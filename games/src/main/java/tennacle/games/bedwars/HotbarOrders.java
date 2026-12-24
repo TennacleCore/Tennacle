@@ -43,7 +43,7 @@ final class HotbarOrders {
     }
 
     static final PlayerPrefs.Entry<Layouts, Layouts> STORE =
-            PlayerPrefs.register(VaultKey.of("bedwars:hotbar", Layouts.CODEC, Layouts.UNSET));
+            PlayerPrefs.register(VaultKey.of(BedWars.ID + ":hotbar", Layouts.CODEC, Layouts.UNSET));
 
     private HotbarOrders() {}
 

@@ -44,11 +44,11 @@ import java.util.concurrent.CompletableFuture;
 final class ItemShop {
 
     /** Preset 1's storefront; preset n is {@code FRONT:n}. */
-    static final String FRONT = "bedwars:items";
+    static final String FRONT = BedWars.ID + ":items";
     static final int PRESETS = 9;
     private static final int PRESET_ROW = 45;
     // the preset the open screen shows and edits
-    private static final Tag<Integer> SHOWING = Tag.Transient("bedwars:quick-buy-showing");
+    private static final Tag<Integer> SHOWING = Tag.Transient(BedWars.ID + ":quick-buy-showing");
     // "in use,after the bed" by preset number; 0 after the bed = none
     private static volatile PlayerPrefs.Entry<String, String> choice;
     static final int[] GRID = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
@@ -61,7 +61,7 @@ final class ItemShop {
 
     /** Registers the preset choice; at boot, before anyone logs in. */
     static synchronized void install() {
-        if (choice == null) choice = PlayerPrefs.register(VaultKey.of("bedwars:quick-buy-presets", Codec.STRING, "1,0"));
+        if (choice == null) choice = PlayerPrefs.register(VaultKey.of(BedWars.ID + ":quick-buy-presets", Codec.STRING, "1,0"));
     }
 
     /** From the keeper: the preset in play, the after-bed one once the bed is gone. */

@@ -78,9 +78,9 @@ public final class Cages implements GameModule {
     /** Cages a game refuses, whitelisted or not. */
     public static final StateKey<List<String>> BLACKLIST = StateKey.of("cage.blacklist", Codec.STRING.list(), List.of());
 
-    static final String RECAGE_ALARM = "bridge:recage";
-    private static final String COUNT_ALARM = "bridge:cage-count";
-    private static final String STAMP_ALARM = "bridge:cage-stamp";
+    static final String RECAGE_ALARM = Bridge.ID + ":recage";
+    private static final String COUNT_ALARM = Bridge.ID + ":cage-count";
+    private static final String STAMP_ALARM = Bridge.ID + ":cage-stamp";
     // the authoring arena: /arena new cages, build, /marker region cage + /marker pos cage my, /arena save
     private static final HotArena CAGES = HotArena.of("cages");
     private static final MarkerKey<PosMarker> CAGE_SPOT = MarkerKey.pos("cage");

@@ -15,6 +15,11 @@ public final class StatKeys {
 
     private StatKeys() {}
 
+    /** A career stat's stored id, under a game or mode id. */
+    public static @NotNull String id(@NotNull String owner, @NotNull String stat) {
+        return owner + ":" + stat;
+    }
+
     public static void register(@NotNull VaultKey<Integer> key) {
         keys.put(key.id(), key);
     }
