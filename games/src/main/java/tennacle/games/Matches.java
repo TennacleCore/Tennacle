@@ -8,6 +8,7 @@ import net.minestom.server.tag.Tag;
 import net.kyori.adventure.text.Component;
 import tennacle.looks.Palette;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.function.Function;
 import io.github.term4.grotto.roster.Roster;
 import io.github.term4.grotto.modules.flow.Countdown;
@@ -123,6 +124,18 @@ public final class Matches {
         };
         grotto.exit(lobbyRoute);
         grotto.onGameEnd((game, outcome) -> modifiers.remove(game.id())); // an override dies with its game
+        Mechanics.polyp.clientMods().games(player -> listed());
+    }
+
+    /** Every mode as a client mod's context, under its own preset. */
+    static @NotNull List<ModContext> listed() {
+        List<ModContext> games = new ArrayList<>();
+        for (Mode mode : modes.values()) {
+            String preset = mode.type().rules().get(Presets.KEY) instanceof String own ? own : Presets.KEY.initial();
+            games.add(new ModContext(mode.name(), mode.title(), Presets.era(preset, mode)));
+        }
+        games.sort(Comparator.comparing(ModContext::name));
+        return games;
     }
 
     /** Where a player goes from a game; the home world's spawn until the lobbies take over. */
