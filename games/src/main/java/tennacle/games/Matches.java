@@ -127,12 +127,13 @@ public final class Matches {
         Mechanics.polyp.clientMods().games(player -> listed());
     }
 
-    /** Every mode as a client mod's context, under its own preset. */
+    /** Every mode as a client mod's context, under its own preset; modes sharing a banner are one family. */
     static @NotNull List<ModContext> listed() {
         List<ModContext> games = new ArrayList<>();
         for (Mode mode : modes.values()) {
             String preset = mode.type().rules().get(Presets.KEY) instanceof String own ? own : Presets.KEY.initial();
-            games.add(new ModContext(mode.name(), mode.title(), Presets.era(preset, mode)));
+            ModContext.Family family = new ModContext.Family(mode.banner().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_"), mode.banner());
+            games.add(new ModContext(mode.name(), mode.title(), Presets.era(preset, mode), null, family));
         }
         games.sort(Comparator.comparing(ModContext::name));
         return games;

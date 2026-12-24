@@ -113,7 +113,9 @@ class ClientRulesTest extends HeadlessServerTest {
     @Test
     void gamesListedAsTheyName() {
         ModContext boxing = Matches.compat(Matches.mode("boxing"), Platform.DEFAULT, null).modContext(null);
-        assertTrue(Matches.listed().contains(boxing));
+        ModContext listed = Matches.listed().stream().filter(game -> game.id().equals("boxing")).findFirst().orElseThrow();
+        assertEquals(boxing, new ModContext(listed.id(), listed.name(), listed.era(), listed.profile()));
+        assertEquals(new ModContext.Family("boxing", "Boxing"), listed.family());
         assertEquals(Matches.modes().size(), Matches.listed().size());
     }
 
