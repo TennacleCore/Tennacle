@@ -12,7 +12,7 @@ final class Ends {
     private Ends() {}
 
     static GameModule hypixel() {
-        return Cards.ends(Matches.summary().hypixelGame("Bed Wars")
+        return Cards.ends(Matches.summary().hypixelGame(BedWars.NAME)
                 .top("Killer", 3, (g, seat) -> g.state().get(Scope.slot(seat.index()), BedWars.KILLS)));
     }
 }

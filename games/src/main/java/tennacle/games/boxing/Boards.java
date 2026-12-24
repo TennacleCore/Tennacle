@@ -20,7 +20,7 @@ final class Boards {
 
     // the minemen board look: the hit diff block, first-to line, combo
     static Scoreboard minemen() {
-        return Frames.minemen("Boxing", b -> b
+        return Frames.minemen(Boxing.NAME, b -> b
                 .line((g, me) -> Component.text("Hits: ", NamedTextColor.WHITE)
                         .append(Component.text("(" + signed(Match.seatStat(g, Match.viewed(g, me), Boxing.HITS) - Match.seatStat(g, Match.opponent(g, Match.viewed(g, me)), Boxing.HITS)) + ")",
                                 NamedTextColor.GREEN)), Boxing.HITS)
@@ -36,7 +36,7 @@ final class Boards {
 
     // the hypixel duels frame with boxing content
     static Scoreboard hypixel() {
-        return Frames.hypixel("BOXING", "Boxing Duel",
+        return Frames.hypixel(Boxing.NAME, Boxing.NAME + " Duel",
                 g -> TimeLimit.left(g), b -> b
                 .line((g, me) -> Frames.hypixelRow("Hits: ", Match.seatStat(g, Match.viewed(g, me), Boxing.HITS)), Boxing.HITS)
                 .line((g, me) -> Frames.hypixelRow("Combo: ", Match.seatStat(g, Match.viewed(g, me), Boxing.COMBO)), Boxing.COMBO));
@@ -44,12 +44,12 @@ final class Boards {
 
     // the scrims frame with boxing content
     static Scoreboard scrims() {
-        return Frames.scrims("Boxing", Boards::scrimsRows);
+        return Frames.scrims(Boxing.NAME, Boards::scrimsRows);
     }
 
     // the house board is scrims' rows in the house frame
     static Scoreboard tennacle() {
-        return Frames.tennacle("Boxing", Boards::scrimsRows);
+        return Frames.tennacle(Boxing.NAME, Boards::scrimsRows);
     }
 
     private static void scrimsRows(Scoreboard b) {

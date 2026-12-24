@@ -25,12 +25,12 @@ final class Ends {
     private Ends() {}
 
     static GameModule hypixel() {
-        return Cards.ends(Matches.summary().hypixel("Boxing Duel")
+        return Cards.ends(Matches.summary().hypixel(Boxing.NAME + " Duel")
                 .row("Hits", (g, side, th, c) -> th.value(Match.seatStat(g, side.getFirst(), Boxing.HITS)))
                 .row("Best Combo", (g, side, th, c) -> th.value(Match.seatStat(g, side.getFirst(), Boxing.BEST_COMBO)))
                 .row("W-Taps", (g, side, th, c) ->
                         th.value(Boxing.wtap(Match.seatStat(g, side.getFirst(), Boxing.HITS), Match.seatStat(g, side.getFirst(), Boxing.SPRINT_HITS))))
-                .after(Cards.playAgain("boxing -preset=hypixel")), Ends::sword);
+                .after(Cards.playAgain(Boxing.ID + " -preset=hypixel")), Ends::sword);
     }
 
     // the scrims card on the house palette, with the sword in the record

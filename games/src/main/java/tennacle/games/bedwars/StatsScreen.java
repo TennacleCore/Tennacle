@@ -31,11 +31,13 @@ final class StatsScreen {
     private record Mode(String scope, String name, Material icon) {}
 
     private static final List<Mode> MODES = List.of(
-            new Mode("bedwars", "All Modes", Material.RED_BED),
-            new Mode("bedwars-solo", "Solo", Material.WOODEN_SWORD),
-            new Mode("bedwars-doubles", "Doubles", Material.STONE_SWORD),
-            new Mode("bedwars-3s", "3v3v3v3", Material.IRON_SWORD),
-            new Mode("bedwars-4s", "4v4v4v4", Material.DIAMOND_SWORD));
+            new Mode(BedWars.ID, "All Modes", Material.RED_BED),
+            mode(BedWars.SOLO, Material.WOODEN_SWORD),
+            mode(BedWars.DOUBLES, Material.STONE_SWORD),
+            mode(BedWars.THREES, Material.IRON_SWORD),
+            mode(BedWars.FOURS, Material.DIAMOND_SWORD));
+
+    private static Mode mode(BedWars.Variant variant, Material icon) { return new Mode(variant.id(), variant.label(), icon); }
 
     /** What a category item shows, off the stats of one mode. */
     private record Category(Material icon, String name, BiConsumer<Entry, Stats> facts, @Nullable More more) {
@@ -154,7 +156,7 @@ final class StatsScreen {
 
     private static Screen screen(UUID subject, String name, int mode) {
         // 1.8 cuts a window title at 32: a name and a label can overrun it, and the profile under says whose
-        Screen.Builder screen = Screen.rows(6).title(Component.text("Bed Wars Stats")).back(48).close(49);
+        Screen.Builder screen = Screen.rows(6).title(Component.text(BedWars.NAME + " Stats")).back(48).close(49);
         for (int i = 0; i < MODES.size(); i++) {
             int index = i;
             Mode m = MODES.get(i);
@@ -177,7 +179,7 @@ final class StatsScreen {
 
     // a category a shop tab, then the team's upgrades and traps; each item with what it cost
     private static Screen purchases(UUID subject, String name, int mode) {
-        Screen.Builder screen = Screen.rows(5).title(Component.text("Bed Wars Purchases")).back(39).close(40);
+        Screen.Builder screen = Screen.rows(5).title(Component.text(BedWars.NAME + " Purchases")).back(39).close(40);
         List<Category> shown = new ArrayList<>();
         for (Wares.Tab tab : Wares.Tab.values()) {
             if (tab == Wares.Tab.QUICK_BUY || Wares.in(tab).isEmpty()) continue;

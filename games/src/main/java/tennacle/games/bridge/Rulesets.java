@@ -24,7 +24,7 @@ final class Rulesets {
     private Rulesets() {}
 
     /** What bridge IS on every server: arrows vanish off blocks, no hunger or natural regen, no tossing. */
-    static final Ruleset BASE = Ruleset.named("bridge")
+    static final Ruleset BASE = Ruleset.named(Bridge.ID)
             .rule(Roster.RECLAIM_TICKS, -1L) // a seat waits for the rest of the game
             .rule(Abandonment.EMPTY_TICKS, 1200L) // a minute with nobody in, then the game closes
             .rule(Bodies.CLEARS, List.of(Bodies.ARROWS)) // arrows stay in a body until the cages reset it

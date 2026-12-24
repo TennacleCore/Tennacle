@@ -15,7 +15,7 @@ final class Rulesets {
 
     private Rulesets() {}
 
-    static final Ruleset BASE = Ruleset.named("bedwars")
+    static final Ruleset BASE = Ruleset.named(BedWars.ID)
             .rule(Presets.KEY, "hypixel")
             .rule(Roster.RECLAIM_TICKS, -1L)
             .rule(Abandonment.EMPTY_TICKS, 1200L)

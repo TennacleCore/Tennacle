@@ -25,15 +25,16 @@ final class Boards {
     private Boards() {}
 
     static Scoreboard scrims() {
-        return Frames.scrims("Bed Fight", Boards::rows);
+        return Frames.scrims(BedFight.NAME, Boards::rows);
     }
 
     static Scoreboard tennacle() {
-        return Frames.tennacle("Bed Fight", Boards::rows);
+        return Frames.tennacle(BedFight.NAME, Boards::rows);
     }
 
     // captured: the sides' bed state, Kills, and the bed clock in the frame's Time Left row
     static Scoreboard hypixel() {
+        // Hypixel's own names for it, not ours
         return Frames.hypixel("Bed Wars", "Bed Rush Duel", null, b -> b
                 .line((g, me) -> clockLine(g, "Time Left: "))
                 .blank()
@@ -44,7 +45,7 @@ final class Boards {
 
     // uncaptured (the minemen bed fight capture is empty): the minemen frame around the scrims rows
     static Scoreboard minemen() {
-        return Frames.minemen("Bed Fight", b -> b
+        return Frames.minemen(BedFight.NAME, b -> b
                 .line((g, me) -> clockLine(g, "Bed gone in "))
                 .blank()
                 .rows(Boards::sides, (g, me, i) -> Rows.side(g, teamAt(g, i), me), Beds.STANDS, LastStanding.OUT, Respawns.DEAD)

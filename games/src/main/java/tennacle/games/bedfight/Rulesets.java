@@ -16,7 +16,7 @@ final class Rulesets {
     private Rulesets() {}
 
     /** Food never drains but a hurt seat heals back, and a seat waits for whoever left it. */
-    static final Ruleset BASE = Ruleset.named("bedfight")
+    static final Ruleset BASE = Ruleset.named(BedFight.ID)
             .rule(Roster.RECLAIM_TICKS, -1L) // a seat waits for the rest of the game
             .rule(Abandonment.EMPTY_TICKS, 1200L) // a minute with nobody in, then the game closes
             // hunger itself is inert (scale 0 = it never depletes), which is what leaves the regen running

@@ -54,11 +54,14 @@ import java.util.Map;
  */
 public final class Sumo {
 
+    /** The one place this game's id and name are written. */
+    public static final String ID = "sumo", NAME = "Sumo";
+
     public static final StateKey<Integer> SWINGS = Hits.SWINGS;
     public static final StateKey<Integer> LANDED = Hits.LANDED;
 
     /** Only swings hurt - a selection over the damage catalog, as a path. */
-    static final Ruleset BASE = Ruleset.named("sumo")
+    static final Ruleset BASE = Ruleset.named(ID)
             .rule(Roster.RECLAIM_TICKS, 0L) // leaving is the loss
             .path("damage/enabledTypes", "only(minecraft:player_attack)")
             // captured: a duel reads health off the body, neither under the name nor in tab - on every network
@@ -69,13 +72,13 @@ public final class Sumo {
 
     private Sumo() {}
 
-    private static final Teams.Defaults DEFAULTS = new Teams.Defaults("sumo",
+    private static final Teams.Defaults DEFAULTS = new Teams.Defaults(ID,
             io.github.term4.canvas.theme.Livery.EMPTY, java.util.List.of(io.github.term4.grotto.roster.Team.DISPLAY));
 
     public static void install() {
         Teams.register(DEFAULTS);
-        HotArena arena = HotArena.of("sumo");
-        GameType type = GameType.builder("sumo")
+        HotArena arena = HotArena.of(ID);
+        GameType type = GameType.builder(ID)
                 .slots(SlotLayout.groups(Markers.SPAWN, Parties.MAX)) // a party shares its marker
                 .teams(a -> tennacle.looks.Palette.teams(a, Markers.SPAWN, DEFAULTS))
                 .expect(Markers.SPAWN, 2)
@@ -103,7 +106,7 @@ public final class Sumo {
                         () -> Matches.byLook(Boards::hypixel, Boards::minemen, Boards::scrims, Boards::tennacle))
                 .build();
         for (Ruleset ruleset : VARIANTS.values()) ruleset.check(Mechanics.polyp.profiles().global(), type);
-        Mode sumo = Mode.of("sumo", type, arena, MechanicsProfile::builder, BASE, VARIANTS)
+        Mode sumo = Mode.of(ID, type, arena, MechanicsProfile::builder, BASE, VARIANTS)
                 .intro(Component.text("Eliminate your opponents!", NamedTextColor.YELLOW, TextDecoration.BOLD))
                 .ghostLoser()
                 .play("duels_sumo_duel", 1)

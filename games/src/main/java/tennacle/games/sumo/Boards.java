@@ -19,7 +19,7 @@ final class Boards {
 
     // the captured in-fight hypixel duels board: a bold Opponent: header with "⬆ name health❤"
     static Scoreboard hypixel() {
-        return Frames.hypixel("SUMO", "Sumo Duel",
+        return Frames.hypixel(Sumo.NAME, Sumo.NAME + " Duel",
                 g -> TimeLimit.left(g), b -> b
                 .line(Component.text("Opponent:", NamedTextColor.WHITE, TextDecoration.BOLD))
                 .line((g, me) -> {
@@ -33,18 +33,18 @@ final class Boards {
 
     // the minemen frame (no sumo capture exists - their board look, sumo content)
     static Scoreboard minemen() {
-        return Frames.minemen("Sumo", b -> b
+        return Frames.minemen(Sumo.NAME, b -> b
                 .line((g, me) -> Frames.minemenRow("Time Left: ", Frames.timeLeft(g))));
     }
 
     // the scrims frame (no sumo capture exists - their board look, sumo content)
     static Scoreboard scrims() {
-        return Frames.scrims("Sumo", Boards::scrimsRows);
+        return Frames.scrims(Sumo.NAME, Boards::scrimsRows);
     }
 
     // the house board is scrims' rows in the house frame
     static Scoreboard tennacle() {
-        return Frames.tennacle("Sumo", Boards::scrimsRows);
+        return Frames.tennacle(Sumo.NAME, Boards::scrimsRows);
     }
 
     // no names: a duel's board is the clock

@@ -130,6 +130,20 @@ import java.util.Set;
  */
 public final class BedWars {
 
+    /** The one place this game's id and name are written. */
+    public static final String ID = "bedwars", NAME = "Bed Wars";
+
+    /** A mode: its id the game's and a suffix, its title the name and a label; {@code tag} picks its maps. */
+    public record Variant(String suffix, String label, String tag) {
+        public String id() { return ID + "-" + suffix; }
+
+        public String title() { return NAME + " " + label; }
+    }
+
+    public static final Variant SOLO = new Variant("solo", "Solo", "bedwars-solo"), DOUBLES = new Variant("doubles", "Doubles", "bedwars-doubles"),
+            THREES = new Variant("3s", "3v3v3v3", "bedwars-3v3v3v3"), FOURS = new Variant("4s", "4v4v4v4", "bedwars-4v4v4v4");
+    public static final List<Variant> VARIANTS = List.of(SOLO, DOUBLES, THREES, FOURS);
+
     /** The side's bed, both blocks, in the OWNING team's group. */
     public static final MarkerKey<RegionMarker> BED = MarkerKey.region("bedwars:bed");
     /** The side's base, where nothing is placed. */
@@ -181,7 +195,7 @@ public final class BedWars {
             TeamBlocks.GLASS.name(), "stained_glass"));
     // captured: the wooden sword and team leather, the helmet alone with aqua affinity; what is bought for good
     // comes back at every spawn, and the Hotbar Manager's categories are the layout's names
-    static final Kit KIT = Kit.of("bedwars").look(LOOK)
+    static final Kit KIT = Kit.of(ID).look(LOOK)
             .item("melee", 0, SWORD)
             .item(Compass.SLOT, Compass.ITEM)
             .fallback("melee", Gear::sword) // captured 2026-09-27: the wooden sword is there whenever no better one is
@@ -195,7 +209,7 @@ public final class BedWars {
             .role("potions", ItemStack.of(Material.BREWING_STAND))
             .role("utility", ItemStack.of(Material.TNT))
             .stowed("ammo") // the user, 2026-10-18: arrows off the hotbar unless a slot names them
-            .layouts((g, p) -> KitLayouts.of(p, "bedwars"))
+            .layouts((g, p) -> KitLayouts.of(p, ID))
             .orders(HotbarOrders::orders)
             .picks(Wares::picks)
             .skin(Skins.skin())
@@ -214,7 +228,7 @@ public final class BedWars {
     static final Skins.Family WOOD = Skins.register(new Skins.Family("wood", Material.OAK_PLANKS, wood()));
 
     /** What Bed Wars reads per team - the editor's and the launch check's view. */
-    static final Teams.Defaults DEFAULTS = new Teams.Defaults("bedwars", LOOK, roles());
+    static final Teams.Defaults DEFAULTS = new Teams.Defaults(ID, LOOK, roles());
 
     // captured: the start banner's lines
     private static final List<Component> INTRO = List.of(
@@ -304,24 +318,24 @@ public final class BedWars {
 
     public static void install() {
         Teams.register(DEFAULTS);
-        KitLayouts.editable("Bed Wars", KIT, HotbarManager::lobby); // its layout is the Hotbar Manager's, from the lobby too
+        KitLayouts.editable(NAME, KIT, HotbarManager::lobby); // its layout is the Hotbar Manager's, from the lobby too
         BedWarsLayouts.install();
         Favorites.install();
         ItemShop.install();
         Skins.install();
-        mode("bedwars-solo", "bedwars_eight_one", "Bed Wars Solo", "Solo", "solo", "bedwars-solo", 8, 1);
-        mode("bedwars-doubles", "bedwars_eight_two", "Bed Wars Doubles", "Doubles", "doubles", "bedwars-doubles", 8, 2);
-        mode("bedwars-3s", "bedwars_four_three", "Bed Wars 3v3v3v3", "3v3v3v3", "3v3v3v3", "bedwars-3v3v3v3", 4, 3);
-        mode("bedwars-4s", "bedwars_four_four", "Bed Wars 4v4v4v4", "4v4v4v4", "4v4v4v4", "bedwars-4v4v4v4", 4, 4);
+        mode(SOLO.id(), "bedwars_eight_one", SOLO.label(), "solo", SOLO.tag(), 8, 1);
+        mode(DOUBLES.id(), "bedwars_eight_two", DOUBLES.label(), "doubles", DOUBLES.tag(), 8, 2);
+        mode(THREES.id(), "bedwars_four_three", THREES.label(), "3v3v3v3", THREES.tag(), 4, 3);
+        mode(FOURS.id(), "bedwars_four_four", FOURS.label(), "4v4v4v4", FOURS.tag(), 4, 4);
         // temporary (the user, 2026-12-21): a 4s game by /duel only, two parties as red and green
-        mode("bedwars", null, "Bed Wars Duel", "Duel", "4v4v4v4", "bedwars-4v4v4v4", 4, 4);
+        mode(ID, null, "Duel", "4v4v4v4", FOURS.tag(), 4, 4);
         Rooms.warm(ROOMS); // off the boot thread, not off the first game's clock
-        Careers.card("bedwars", Careers.Card.of("Bed Wars", "bedwars")
+        Careers.card(ID, Careers.Card.of(NAME, ID)
                 .count("Wins", "wins").ratio("W/L Ratio", "wins", "losses")
                 .count("Final Kills", "final-kills").ratio("Final K/D Ratio", "final-kills", "final-deaths")
                 .count("Beds Broken", "beds-broken").count("Winstreak", "winstreak")
                 .detail(StatsScreen::open)
-                .build(), new Careers.Card("Bed Wars", List.of(CAREER_WINS, CAREER_LOSSES, CAREER_KILLS,
+                .build(), new Careers.Card(NAME, List.of(CAREER_WINS, CAREER_LOSSES, CAREER_KILLS,
                 CAREER_DEATHS, CAREER_FINAL_KILLS, CAREER_FINAL_DEATHS, CAREER_BEDS), List.of(
                 Careers.Card.count("Wins", 0), Careers.Card.count("Losses", 1), Careers.Card.count("Kills", 2),
                 Careers.Card.count("Deaths", 3), Careers.Card.count("Final Kills", 4),
@@ -386,9 +400,9 @@ public final class BedWars {
     }
 
     // one game, a team size each: the modes differ in their rules and the maps their team count plays on
-    private static void mode(String name, @Nullable String play, String title, String label, String spawners, String tag, int teams, int size) {
+    private static void mode(String name, @Nullable String play, String label, String spawners, String tag, int teams, int size) {
         boolean duel = play == null;
-        MapPool arena = MapPool.of(tag).under("bedwars")
+        MapPool arena = MapPool.of(tag).under(ID)
                 .requires(a -> a.meta().tags().contains("bedwars-guessed") ? "a capture: it is a guess throughout" : null);
         GameType.Builder builder = GameType.builder(name)
                 .slots(SlotLayout.groups(Markers.SPAWN, Parties.MAX))
@@ -448,7 +462,7 @@ public final class BedWars {
                         HealPool::new,
                         PartyExit::new,
                         TeamChat::new, HiddenNames::new,
-                        () -> Rooms.of(ROOMS, "bedwars", LOBBY), // before the seats open: the room is down as they do
+                        () -> Rooms.of(ROOMS, ID, LOBBY), // before the seats open: the room is down as they do
                         () -> Staging.during(Match.OPENING).clear(LOBBY).together(Matches::together).order(BedWars::rushOrder)
                                 .balanced(player -> 0) // headcount alone until there are levels to weigh
                                 .seating((g, p) -> g.module(Kits.class).apply(p)),
@@ -485,13 +499,13 @@ public final class BedWars {
                         Footwork::new,
                         () -> Refusals.of(Lines::refusal),
                         Abandonment.endWhenDeserted(Outcome::aborted),
-                        () -> Tally.of("bedwars", name).sampler(new Places()),
+                        () -> Tally.of(ID, name).sampler(new Places()),
                         () -> Boards.hypixel(label))
                 .build();
         Rulesets.check(Mechanics.polyp.profiles().global(), type);
         Mode.Builder mode = Mode.of(name, type, arena, MechanicsProfile::builder, Rulesets.BASE, Rulesets.variants())
-                .title(title)
-                .banner("Bed Wars") // captured: the banner's headline, whatever the mode
+                .title(NAME + " " + label)
+                .banner(NAME) // captured: the banner's headline, whatever the mode
                 .intro(INTRO.toArray(Component[]::new))
                 .game()
                 .ghostLoser()

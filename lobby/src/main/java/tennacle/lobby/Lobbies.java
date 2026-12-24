@@ -17,6 +17,11 @@ import org.jetbrains.annotations.Nullable;
 import tennacle.games.LobbyCommands;
 import tennacle.games.Matches;
 import tennacle.games.Mode;
+import tennacle.games.sumo.Sumo;
+import tennacle.games.bridge.Bridge;
+import tennacle.games.boxing.Boxing;
+import tennacle.games.bedwars.BedWars;
+import tennacle.games.bedfight.BedFight;
 
 import java.util.List;
 import java.util.Map;
@@ -53,12 +58,17 @@ public final class Lobbies {
 
     private Lobbies() {}
 
+    /** "A, B and C." */
+    private static String listing(List<String> names) {
+        return String.join(", ", names.subList(0, names.size() - 1)) + " and " + names.getLast() + ".";
+    }
+
     /** The main lobby on {@code main}, the login world, then a Bed Wars and a Duels lobby of their own. */
     public static void install(@NotNull InstanceContainer main) {
         add("main", "Main Lobby", Material.BEACON, "Every game in one place.", mode -> true, main, Playground.SPAWN);
-        add("bedwars", "Bed Wars", Material.RED_BED, "Solo, Doubles, 3v3v3v3 and 4v4v4v4.",
-                mode -> mode.name().startsWith("bedwars"), Playground.createWorld(), Playground.SPAWN, List.of("bw"));
-        add("duels", "Duels", Material.IRON_SWORD, "Bridge, Sumo, Boxing and Bed Fight.",
+        add(BedWars.ID, BedWars.NAME, Material.RED_BED, listing(BedWars.VARIANTS.stream().map(BedWars.Variant::label).toList()),
+                mode -> mode.banner().equals(BedWars.NAME), Playground.createWorld(), Playground.SPAWN, List.of("bw"));
+        add("duels", "Duels", Material.IRON_SWORD, listing(List.of(Bridge.NAME, Sumo.NAME, Boxing.NAME, BedFight.NAME)),
                 mode -> mode.family() == Mode.Family.DUEL, Playground.createWorld(), Playground.SPAWN, List.of("duel"));
         var events = MinecraftServer.getGlobalEventHandler();
         events.addListener(SeatChangeEvent.class, e -> {

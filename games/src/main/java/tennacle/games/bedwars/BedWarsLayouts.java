@@ -23,7 +23,7 @@ import java.util.List;
  */
 final class BedWarsLayouts {
 
-    static final String MODE = "bedwars", TITLE = "Bed Wars";
+    static final String MODE = BedWars.ID, TITLE = BedWars.NAME;
 
     private BedWarsLayouts() {}
 

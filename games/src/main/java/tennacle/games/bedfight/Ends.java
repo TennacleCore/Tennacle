@@ -40,7 +40,7 @@ final class Ends {
                 .row("Melee Accuracy", Cards.MELEE_ACCURACY)
                 .row("Blocks Placed", Cards.BLOCKS_PLACED)
                 .row("Health Regenerated", (g, side, th, c) -> th.hearts(0))
-                .after(Cards.playAgain("bedfight -preset=hypixel")));
+                .after(Cards.playAgain(BedFight.ID + " -preset=hypixel")));
     }
 
     static Results minemen() {

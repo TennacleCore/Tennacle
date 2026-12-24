@@ -76,6 +76,9 @@ import java.util.UUID;
  */
 public final class Boxing {
 
+    /** The one place this game's id and name are written. */
+    public static final String ID = "boxing", NAME = "Boxing";
+
     // match truth, at the seat: the shared counters, under boxing's names
     public static final StateKey<Integer> HITS = Hits.LANDED;
     public static final StateKey<Integer> SPRINT_HITS = Hits.SPRINT;
@@ -83,7 +86,7 @@ public final class Boxing {
     public static final StateKey<Integer> BEST_COMBO = Hits.BEST_COMBO;
 
     /** No hunger drain and only swings hurt: what boxing IS, over whichever preset the platform names. */
-    static final Ruleset BASE = Ruleset.named("boxing")
+    static final Ruleset BASE = Ruleset.named(ID)
             .rule(Roster.RECLAIM_TICKS, 0L) // leaving is the loss
             .path("hunger/exhaustionScale", 0)
             .path("damage/enabledTypes", "only(minecraft:player_attack)")
@@ -100,25 +103,25 @@ public final class Boxing {
 
     // deals nothing (amount is zeroed) - it's the 1.8 block-hit sprint-reset tool
     private static final ItemStack SWORD = Kit.unbreakable(ItemStack.of(Material.DIAMOND_SWORD)
-            .with(DataComponents.CUSTOM_NAME, Component.text("Boxing Sword", NamedTextColor.YELLOW, TextDecoration.BOLD)
+            .with(DataComponents.CUSTOM_NAME, Component.text(NAME + " Sword", NamedTextColor.YELLOW, TextDecoration.BOLD)
                     .decoration(TextDecoration.ITALIC, false))
             .with(DataComponents.ENCHANTMENTS, new EnchantmentList(Map.of(
                     Enchantment.SHARPNESS, 10, Enchantment.UNBREAKING, 10))));
     // Speed rides the kit: a player reads it as part of the gloves
-    private static final Kit KIT = Kit.of("boxing").item("sword", 0, SWORD)
-            .layouts((g, p) -> KitLayouts.of(p, "boxing"))
+    private static final Kit KIT = Kit.of(ID).item("sword", 0, SWORD)
+            .layouts((g, p) -> KitLayouts.of(p, ID))
             .effect(PotionEffect.SPEED, (g, seat) -> g.rules().resolve(Scope.GAME, Rules.SPEED) ? 0 : -1, Rules.SPEED);
 
     private Boxing() {}
 
-    private static final Teams.Defaults DEFAULTS = new Teams.Defaults("boxing",
+    private static final Teams.Defaults DEFAULTS = new Teams.Defaults(ID,
             io.github.term4.canvas.theme.Livery.EMPTY, java.util.List.of(io.github.term4.grotto.roster.Team.DISPLAY));
 
     public static void install() {
         Teams.register(DEFAULTS);
-        KitLayouts.editable("Boxing", KIT);
-        HotArena arena = HotArena.of("boxing");
-        GameType type = GameType.builder("boxing")
+        KitLayouts.editable(NAME, KIT);
+        HotArena arena = HotArena.of(ID);
+        GameType type = GameType.builder(ID)
                 .slots(SlotLayout.groups(Markers.SPAWN, Parties.MAX)) // a party shares its marker
                 .teams(a -> tennacle.looks.Palette.teams(a, Markers.SPAWN, DEFAULTS))
                 .expect(Markers.SPAWN, 2)
@@ -145,7 +148,7 @@ public final class Boxing {
                                 .best(BEST_COMBO, CAREER_COMBO))
                 .build();
         for (Ruleset ruleset : VARIANTS.values()) ruleset.check(Mechanics.polyp.profiles().global(), type);
-        Mode boxing = Mode.of("boxing", type, arena, MechanicsProfile::builder, BASE, VARIANTS)
+        Mode boxing = Mode.of(ID, type, arena, MechanicsProfile::builder, BASE, VARIANTS)
                 // no boxing capture - sumo's single-bold-line pattern
                 .intro(Component.text("First player to land 100 hits wins!", NamedTextColor.YELLOW, TextDecoration.BOLD))
                 .ghostLoser()
@@ -162,7 +165,7 @@ public final class Boxing {
             }
         });
         Flags.offer(boxing, "preset", "ns");
-        Careers.card("boxing", new Careers.Card("Boxing", List.of(CAREER_HITS, CAREER_SPRINT, CAREER_COMBO), List.of(
+        Careers.card(ID, new Careers.Card(NAME, List.of(CAREER_HITS, CAREER_SPRINT, CAREER_COMBO), List.of(
                 Careers.Card.count("Hits", 0), new Careers.Row("W-Taps", v -> wtap(v[0], v[1])),
                 Careers.Card.count("Best Combo", 2))));
     }

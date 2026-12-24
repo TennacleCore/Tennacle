@@ -94,6 +94,9 @@ import java.util.Map;
  */
 public final class Bridge {
 
+    /** The one place this game's id and name are written. */
+    public static final String ID = "bridge", NAME = "Bridge";
+
     /** Group = the DEFENDING team; scoring is entering the goal whose group is not yours. */
     public static final MarkerKey<RegionMarker> GOAL = MarkerKey.region("bridge:goal");
     /** The caged round-start spot per team (rounds begin and re-cage here); slots seat off it too. */
@@ -127,7 +130,7 @@ public final class Bridge {
     /** Bridge's look under an arena's own: blocks are terracotta in the team's tint, cages wool. The cage's
      *  family is only what makes the role resolve whole - an accented cell keeps its own material. */
     static final Livery LOOK = new Livery(Map.of("blocks", "terracotta", "cage", "wool"));
-    static final Kit KIT = Kit.of("bridge").look(LOOK)
+    static final Kit KIT = Kit.of(ID).look(LOOK)
             .item("sword", 0, SWORD)
             .item("bow", 1, BOW)
             .item("pickaxe", 2, PICKAXE)
@@ -135,12 +138,12 @@ public final class Bridge {
             .blocks("blocks.2", 4, 64)
             .item("gapple", 5, ItemStack.of(Material.GOLDEN_APPLE, 8))
             .item("arrow", 9, ItemStack.of(Material.ARROW))
-            .layouts((g, p) -> KitLayouts.of(p, "bridge"))
+            .layouts((g, p) -> KitLayouts.of(p, ID))
             .dyedArmor(EquipmentSlot.CHESTPLATE, Material.LEATHER_CHESTPLATE)
             .dyedArmor(EquipmentSlot.LEGGINGS, Material.LEATHER_LEGGINGS)
             .dyedArmor(EquipmentSlot.BOOTS, Material.LEATHER_BOOTS);
     /** What bridge reads per team and what it says by default - the editor's and the launch check's view of it. */
-    static final Teams.Defaults DEFAULTS = new Teams.Defaults("bridge", LOOK, roles());
+    static final Teams.Defaults DEFAULTS = new Teams.Defaults(ID, LOOK, roles());
 
     private static List<Role<?>> roles() {
         List<Role<?>> roles = new ArrayList<>(KIT.roles());
@@ -180,11 +183,11 @@ public final class Bridge {
             FieldFns.register(ConsumableBehavior.class, "heal-apple",
                     "full health, plus Absorption I for a minute when the eater has none", args -> HEAL_APPLE);
         }
-        MapPool arena = MapPool.of("bridge");
+        MapPool arena = MapPool.of(ID);
         Teams.register(DEFAULTS); // the editor shows an arena's effective look
         Cages.editable();
         Cages.warm(); // off the boot thread, not off the first bridge match's clock
-        TYPE = GameType.builder("bridge")
+        TYPE = GameType.builder(ID)
                 .slots(SlotLayout.groups(CAGE, Parties.MAX)) // a party shares its cage
                 .teams(a -> tennacle.looks.Palette.teams(a, CAGE, DEFAULTS))
                 .expect(CAGE, 2)
@@ -261,7 +264,7 @@ public final class Bridge {
             Msg.ok(p, "Cage set to ", Msg.v(pick), ".");
         }, variantArg);
         Commands.register(cageCmd);
-        KitLayouts.editable("Bridge", KIT);
+        KitLayouts.editable(NAME, KIT);
         tennacle.games.imports.HypixelLayouts.duel(KIT, "layout_bridge_duel_layout", Map.of("iron_sword", "sword", "bow", "bow",
                 "diamond_pickaxe", "pickaxe", "stained_clay_1", "blocks.1", "stained_clay_2", "blocks.2", "golden_apple", "gapple",
                 "arrow", "arrow"));
@@ -272,7 +275,7 @@ public final class Bridge {
         });
         Rulesets.check(Mechanics.polyp.profiles().global(), TYPE);
         // no ghostLoser: nobody is eliminated, everyone stays where they stand
-        Mode bridge = Mode.of("bridge", TYPE, arena, MechanicsProfile::builder, Rulesets.BASE, Rulesets.variants())
+        Mode bridge = Mode.of(ID, TYPE, arena, MechanicsProfile::builder, Rulesets.BASE, Rulesets.variants())
                 .intro(Component.text("Cross the bridge to score goals.", NamedTextColor.YELLOW),
                         Component.text("Knock off your opponent to gain a clear path.", NamedTextColor.YELLOW),
                         Component.empty(),

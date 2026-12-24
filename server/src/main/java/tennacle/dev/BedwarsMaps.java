@@ -28,6 +28,7 @@ import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import org.jetbrains.annotations.Nullable;
+import tennacle.games.bedwars.BedWars;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -56,9 +57,9 @@ public final class BedwarsMaps {
     private static final Map<String, String> COLOR = Map.of("Red", "red", "Blue", "blue", "Green", "green",
             "Yellow", "yellow", "Aqua", "aqua", "White", "white", "Pink", "light_purple", "Gray", "dark_gray");
     private static final Map<Integer, List<String>> TAGS = Map.of(
-            8, List.of("bedwars", "bedwars-solo", "bedwars-doubles"),
-            4, List.of("bedwars", "bedwars-3v3v3v3", "bedwars-4v4v4v4"),
-            2, List.of("bedwars", "bedwars-4v4"));
+            8, List.of(BedWars.ID, BedWars.SOLO.tag(), BedWars.DOUBLES.tag()),
+            4, List.of(BedWars.ID, BedWars.THREES.tag(), BedWars.FOURS.tag()),
+            2, List.of(BedWars.ID, "bedwars-4v4"));
 
     private BedwarsMaps() {}
 
@@ -168,7 +169,7 @@ public final class BedwarsMaps {
         JsonObject lobby = object(map, "lobby");
         // a map no capture recorded is a guess throughout, tagged so a rotation can leave it out
         boolean guessed = !map.has("status") || !map.get("status").getAsString().equals("captured");
-        List<String> tags = new ArrayList<>(TAGS.getOrDefault(map.get("teams").getAsInt(), List.of("bedwars")));
+        List<String> tags = new ArrayList<>(TAGS.getOrDefault(map.get("teams").getAsInt(), List.of(BedWars.ID)));
         if (guessed) tags.add("bedwars-guessed");
         ListBinaryTag.Builder<StringBinaryTag> needs = ListBinaryTag.builder(BinaryTagTypes.STRING);
         if (map.has("needs capture")) {

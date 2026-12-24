@@ -32,14 +32,14 @@ final class Ends {
 
     // captured rows; the gapples stay a filler until eating is counted
     static GameModule hypixel() {
-        return Cards.ends(Matches.summary().hypixel("Bridge Duel")
+        return Cards.ends(Matches.summary().hypixel(Bridge.NAME + " Duel")
                 .row("Goals", (g, side, th, c) -> th.value(goals(g, side.getFirst().team())))
                 .row("Damage Dealt", Cards.DAMAGE)
                 .row("Melee Accuracy", Cards.MELEE_ACCURACY)
                 .row("Bow Accuracy", Cards.BOW_ACCURACY)
                 .row("Golden Apples Eaten", (g, side, th, c) -> th.value(0))
                 .row("Blocks Placed", Cards.BLOCKS_PLACED)
-                .after(Cards.playAgain("bridge -preset=hypixel")));
+                .after(Cards.playAgain(Bridge.ID + " -preset=hypixel")));
     }
 
     private static int goals(Game game, String team) {

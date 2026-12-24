@@ -19,6 +19,7 @@ import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.Pos;
 import org.jetbrains.annotations.Nullable;
+import tennacle.games.bridge.Bridge;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -84,7 +85,7 @@ public final class ScrimsMaps {
 
     private static boolean bridge(Path arena) throws IOException {
         var manifest = ArenaManifest.fromBytes(ArenaContainer.unpack(Files.readAllBytes(arena)).get(ArenaContainer.MANIFEST));
-        return manifest.meta().tags().contains("bridge");
+        return manifest.meta().tags().contains(Bridge.ID);
     }
 
     // the map picker as captured: its category and page, place, ranked place and icon, by map name
@@ -102,7 +103,7 @@ public final class ScrimsMaps {
     private static byte[] build(String id, JsonObject map, @Nullable JsonObject listed, byte[] world) {
         JsonArray spawn = map.getAsJsonArray("spawn");
         ArenaBuilder builder = new ArenaBuilder(id).name(map.get("map").getAsString()).authors(authors(map))
-                .tags("bridge")
+                .tags(Bridge.ID)
                 .spawn(new Pos(spawn.get(0).getAsDouble(), spawn.get(1).getAsDouble(), spawn.get(2).getAsDouble()))
                 .world(world)
                 .user(CompoundBinaryTag.builder()
@@ -136,7 +137,7 @@ public final class ScrimsMaps {
         builder.marker(region(Markers.BOUNDS.id(), "", map.getAsJsonObject("bounds")));
         builder.marker(new LimitMarker("bridge:height", "pinned", "", null, map.get("height").getAsDouble(), null));
         builder.marker(new LimitMarker("bridge:void", "", "", null, map.get("void").getAsDouble(), null));
-        builder.marker(new DataMarker("bloom:starter", "", "", CompoundBinaryTag.builder().putString("s", "bridge").build(), 1));
+        builder.marker(new DataMarker("bloom:starter", "", "", CompoundBinaryTag.builder().putString("s", Bridge.ID).build(), 1));
         return builder.build();
     }
 

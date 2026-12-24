@@ -76,6 +76,9 @@ import java.util.Map;
  */
 public final class BedFight {
 
+    /** The one place this game's id and name are written. */
+    public static final String ID = "bedfight", NAME = "Bed Fight";
+
     /** The side's bed, both blocks, in the OWNING team's group. */
     public static final MarkerKey<RegionMarker> BED = MarkerKey.region("bedfight:bed");
     /** Where building is allowed at all: a flat box is an X/Z slice under the band, multi-box for odd shapes. */
@@ -110,13 +113,13 @@ public final class BedFight {
 
     /** Bed fight's look under an arena's own: what a side builds with is wool in its tint. */
     static final Livery LOOK = new Livery(Map.of("blocks", "wool"));
-    static final Kit KIT = Kit.of("bedfight").look(LOOK)
+    static final Kit KIT = Kit.of(ID).look(LOOK)
             .item("sword", 0, SWORD)
             .item("pickaxe", 1, PICKAXE)
             .item("axe", 2, AXE)
             .item("shears", 3, SHEARS)
             .blocks("blocks", 4, 64)
-            .layouts((g, p) -> KitLayouts.of(p, "bedfight"))
+            .layouts((g, p) -> KitLayouts.of(p, ID))
             // the helmet alone is enchanted: mining wool underwater is the same speed as out of it
             .dyedArmor(EquipmentSlot.HELMET, Material.LEATHER_HELMET, worn -> worn.with(DataComponents.ENCHANTMENTS,
                     new EnchantmentList(Map.of(Enchantment.AQUA_AFFINITY, 1))))
@@ -125,7 +128,7 @@ public final class BedFight {
             .dyedArmor(EquipmentSlot.BOOTS, Material.LEATHER_BOOTS);
 
     /** What bed fight reads per team and what it says by default - the editor's and the launch check's view. */
-    static final Teams.Defaults DEFAULTS = new Teams.Defaults("bedfight", LOOK, roles());
+    static final Teams.Defaults DEFAULTS = new Teams.Defaults(ID, LOOK, roles());
 
     private static List<Role<?>> roles() {
         List<Role<?>> roles = new ArrayList<>(KIT.roles());
@@ -143,9 +146,9 @@ public final class BedFight {
     private BedFight() {}
 
     public static void install() {
-        MapPool arena = MapPool.of("bedfight");
+        MapPool arena = MapPool.of(ID);
         Teams.register(DEFAULTS);
-        TYPE = GameType.builder("bedfight")
+        TYPE = GameType.builder(ID)
                 .slots(SlotLayout.groups(Markers.SPAWN, Parties.MAX)) // a party shares its marker
                 .teams(a -> Palette.teams(a, Markers.SPAWN, DEFAULTS))
                 .expect(Markers.SPAWN, 2)
@@ -192,7 +195,7 @@ public final class BedFight {
                         Abandonment.endWhenDeserted(Outcome::aborted),
                         () -> Matches.byLook(Boards::hypixel, Boards::minemen, Boards::scrims, Boards::tennacle))
                 .build();
-        KitLayouts.editable("Bed Fight", KIT);
+        KitLayouts.editable(NAME, KIT);
         // Hypixel's Bed Rush duel is ours
         tennacle.games.imports.HypixelLayouts.duel(KIT, "layout_bedwars_two_one_duels_rush_layout", Map.of("sword", "sword",
                 "wood_pickaxe", "pickaxe", "wood_axe", "axe", "shears", "shears", "wool", "blocks"));
@@ -203,8 +206,8 @@ public final class BedFight {
         });
         Rulesets.check(Mechanics.polyp.profiles().global(), TYPE);
         // no teamScore: the last side standing wins
-        Mode bedfight = Mode.of("bedfight", TYPE, arena, MechanicsProfile::builder, Rulesets.BASE, Rulesets.variants())
-                .title("Bed Fight")
+        Mode bedfight = Mode.of(ID, TYPE, arena, MechanicsProfile::builder, Rulesets.BASE, Rulesets.variants())
+                .title(NAME)
                 .intro(Component.text("Bridge across and break the enemy bed.", NamedTextColor.YELLOW),
                         Component.text("While your bed stands you respawn.", NamedTextColor.YELLOW),
                         Component.empty(),

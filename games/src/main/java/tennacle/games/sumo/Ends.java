@@ -16,9 +16,9 @@ final class Ends {
 
     // captured hypixel sumo end block + the play-again line
     static GameModule hypixel() {
-        return Cards.ends(Matches.summary().hypixel("Sumo Duel")
+        return Cards.ends(Matches.summary().hypixel(Sumo.NAME + " Duel")
                 .row("Melee Accuracy", Cards.MELEE_ACCURACY)
-                .after(Cards.playAgain("sumo")));
+                .after(Cards.playAgain(Sumo.ID)));
     }
 
     static Results minemen() {

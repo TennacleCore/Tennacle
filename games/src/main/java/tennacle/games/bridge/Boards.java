@@ -27,12 +27,12 @@ final class Boards {
     private Boards() {}
 
     static Scoreboard scrims() {
-        return Frames.scrims("Bridge", Boards::scrimsRows);
+        return Frames.scrims(Bridge.NAME, Boards::scrimsRows);
     }
 
     // the house board is scrims' rows in the house frame
     static Scoreboard tennacle() {
-        return Frames.tennacle("Bridge", Boards::scrimsRows);
+        return Frames.tennacle(Bridge.NAME, Boards::scrimsRows);
     }
 
     // captured: clock, badged goal meters, the players
@@ -49,7 +49,7 @@ final class Boards {
 
     // captured: [R]/[B] circle meters, Kills/Goals
     static Scoreboard hypixel() {
-        return Frames.hypixel("BRIDGE", "Bridge Duel",
+        return Frames.hypixel(Bridge.NAME, Bridge.NAME + " Duel",
                 g -> TimeLimit.left(g), b -> b
                 .line((g, me) -> circles(g, teamAt(g, 0), Msg.HYPIXEL, false), Bridge.GOALS, Score.TARGET)
                 .line((g, me) -> circles(g, teamAt(g, 1), Msg.HYPIXEL, false), Bridge.GOALS, Score.TARGET)
@@ -60,7 +60,7 @@ final class Boards {
 
     // captured: bold [B]/[R] circle meters, Kills, Time Left
     static Scoreboard minemen() {
-        return Frames.minemen("Bridge", b -> b
+        return Frames.minemen(Bridge.NAME, b -> b
                 .line((g, me) -> circles(g, teamAt(g, 1), Msg.MINEMEN, true), Bridge.GOALS, Score.TARGET)
                 .line((g, me) -> circles(g, teamAt(g, 0), Msg.MINEMEN, true), Bridge.GOALS, Score.TARGET)
                 .ownBlank()
