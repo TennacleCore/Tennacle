@@ -10,10 +10,10 @@ if (file("../Polyp").exists()) {
         }
     }
 }
-if (file("../Archipelago").exists()) {
-    includeBuild("../Archipelago") {
+if (file("../Scale").exists()) {
+    includeBuild("../Scale") {
         dependencySubstitution {
-            substitute(module("io.github.term4:archipelago")).using(project(":archipelago"))
+            substitute(module("io.github.term4:scale")).using(project(":scale"))
         }
     }
 }

@@ -1,8 +1,8 @@
-package io.github.term4.archipelago.shard;
+package io.github.term4.scale.shard;
 
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
-import io.github.term4.archipelago.testsupport.MechanicsBoot;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.MechanicsBoot;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;

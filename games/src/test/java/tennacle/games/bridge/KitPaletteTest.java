@@ -1,7 +1,7 @@
 package tennacle.games.bridge;
 
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.canvas.theme.Livery;
 import io.github.term4.canvas.theme.Tint;
 import io.github.term4.grotto.Game;

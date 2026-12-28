@@ -15,20 +15,20 @@ import tennacle.games.Mode;
 import tennacle.games.TestWiring;
 
 import io.github.term4.barnacle.Arena;
-import io.github.term4.archipelago.replay.Playback;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.shard.ShardTabList;
-import io.github.term4.archipelago.shard.ShardView;
+import io.github.term4.scale.replay.Playback;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.shard.ShardTabList;
+import io.github.term4.scale.shard.ShardView;
 import io.github.term4.canvas.board.Boards;
 import io.github.term4.canvas.screen.Screens;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.Outcome;
-import io.github.term4.archipelago.replay.Recording;
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.storage.ShardFile;
+import io.github.term4.scale.replay.Recording;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.storage.ShardFile;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.minestom.server.MinecraftServer;
@@ -71,7 +71,7 @@ class ReplaysTest extends HeadlessServerTest {
     static void wire() {
         TestWiring.ensure(instance);
         ReplayBridge.install(); // the recording sources the server wires at boot
-        Replays.install(replays, new io.github.term4.archipelago.shard.ShardManager());
+        Replays.install(replays, new io.github.term4.scale.shard.ShardManager());
     }
 
     private static boolean said(FakePlayer p, String line) {
@@ -363,7 +363,7 @@ class ReplaysTest extends HeadlessServerTest {
             Playback playback = Theaters.playbackOf(red.player);
             assertNotNull(playback);
             Map<Integer, String> last = new java.util.LinkedHashMap<>(); // the fold keeps the latest per cell
-            for (var op : playback.ops(io.github.term4.archipelago.replay.core.Channels.BLOCKS)) {
+            for (var op : playback.ops(io.github.term4.scale.replay.core.Channels.BLOCKS)) {
                 var b = op.op();
                 if (b.y() == 64 && b.z() == 0 && b.x() != 0 && Math.abs(b.x()) <= 8) last.put(b.x(), b.block());
             }
@@ -823,7 +823,7 @@ class ReplaysTest extends HeadlessServerTest {
     /** What {@code viewer}'s client was last told {@code subject} scores in the theater's health objective. */
     private static int tabScore(FakePlayer viewer, net.minestom.server.entity.Player subject) {
         // the row this viewer holds: a modern client was never sent the sort name
-        String listed = io.github.term4.archipelago.shard.ShardTabList.listName(subject, viewer.player);
+        String listed = io.github.term4.scale.shard.ShardTabList.listName(subject, viewer.player);
         return viewer.sent(net.minestom.server.network.packet.server.play.UpdateScorePacket.class).stream()
                 .filter(p -> p.entityName().equals(listed))
                 .reduce((a, b) -> b).orElseThrow(() -> new AssertionError("no score for " + listed)).score();

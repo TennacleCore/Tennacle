@@ -83,11 +83,11 @@ tennacle.map-idle-minutes = 10
 # this file's own path, as a system property only (it is read before the file is)
 # -Dtennacle.config = tennacle.properties
 
-# Archipelago reads its own directories from archipelago.properties beside this one, or -Darchipelago.<key>.
+# Scale reads its own directories from scale.properties beside this one, or -Dscale.<key>.
 # Defaults, all relative to the working directory:
 #   replay-dir  = replays
 #   save-dir    = shard-saves
-#   crash-dir   = archipelago-crashes
+#   crash-dir   = scale-crashes
 
 # Hypixel API key for /import (players copy their Hypixel layouts); leave unset to turn importing off
 # tennacle.hypixel-api-key =

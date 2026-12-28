@@ -1,6 +1,6 @@
 package tennacle.storage;
 
-import io.github.term4.archipelago.storage.Durable;
+import io.github.term4.scale.storage.Durable;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

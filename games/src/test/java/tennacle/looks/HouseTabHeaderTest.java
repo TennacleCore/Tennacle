@@ -4,8 +4,8 @@ import tennacle.games.Matches;
 import tennacle.games.Mode;
 import tennacle.games.TestWiring;
 
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.Outcome;
 import net.kyori.adventure.text.format.TextDecoration;

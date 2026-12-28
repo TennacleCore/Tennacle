@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.ticking;
+package io.github.term4.scale.ticking;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.api.event.attack.AttackEvent;
@@ -10,13 +10,13 @@ import io.github.term4.polyp.mechanics.projectile.entities.ProjectileEntity;
 import io.github.term4.polyp.mechanics.projectile.types.SplashPotion;
 import io.github.term4.polyp.mechanics.projectile.types.Snowball;
 import io.github.term4.polyp.presets.vanilla18.Vanilla18;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.replay.Playback;
-import io.github.term4.archipelago.replay.Recording;
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.replay.core.CoreChannels;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
-import io.github.term4.archipelago.testsupport.MechanicsBoot;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.replay.Playback;
+import io.github.term4.scale.replay.Recording;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.replay.core.CoreChannels;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.MechanicsBoot;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.component.DataComponents;
 import net.minestom.server.coordinate.Pos;

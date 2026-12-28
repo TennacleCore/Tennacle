@@ -1,9 +1,9 @@
 package tennacle.games.watch;
 
 import tennacle.storage.ReplayStore;
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.storage.ShardFile;
-import io.github.term4.archipelago.storage.UserData;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.storage.ShardFile;
+import io.github.term4.scale.storage.UserData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.jetbrains.annotations.NotNull;

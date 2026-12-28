@@ -1,6 +1,6 @@
 package tennacle.games.bridge;
 
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.barnacle.marker.DataMarker;
 import io.github.term4.canvas.theme.Role;
 import io.github.term4.canvas.theme.Tint;

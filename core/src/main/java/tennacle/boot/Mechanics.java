@@ -3,8 +3,8 @@ package tennacle.boot;
 import tennacle.glue.ReplayBridge;
 import tennacle.glue.ShardBridge;
 
-import io.github.term4.archipelago.replay.core.StateChannels;
-import io.github.term4.archipelago.storage.EntityDescriptors;
+import io.github.term4.scale.replay.core.StateChannels;
+import io.github.term4.scale.storage.EntityDescriptors;
 import io.github.term4.polyp.MechanicsKeys;
 import io.github.term4.polyp.MechanicsProfile;
 import io.github.term4.polyp.Polyp;
@@ -47,7 +47,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The mechanics half of the playground: the profile, every polyp system, and the archipelago bridges.
+ * The mechanics half of the playground: the profile, every polyp system, and the scale bridges.
  */
 public final class Mechanics {
 
@@ -134,7 +134,7 @@ public final class Mechanics {
         ItemDamageSystem.install(polyp); // ground loot: explosions, fire, lava, cactus, void
 
         ShardBridge.install();
-        // save/load glue for mechanics entities: the codec reads archipelago's ENTITY_SAVE natively; mechanics stamps
+        // save/load glue for mechanics entities: the codec reads scale's ENTITY_SAVE natively; mechanics stamps
         // its own mirror, so point the save side at it and bind the load-side revivers
         EntityDescriptors.describeEntity(e -> {
             var stamp = e.getTag(MechanicsWorld.ENTITY_SAVE);

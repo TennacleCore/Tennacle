@@ -8,21 +8,21 @@ import tennacle.GameIds;
 import tennacle.Msg;
 import tennacle.Sessions;
 import tennacle.social.party.Parties;
-import io.github.term4.archipelago.event.replay.PlaybackStopEvent;
-import io.github.term4.archipelago.replay.Playback;
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.shard.ShardTabList;
-import io.github.term4.archipelago.shard.ShardView;
-import io.github.term4.archipelago.storage.ShardFile;
-import io.github.term4.archipelago.storage.UserData;
+import io.github.term4.scale.event.replay.PlaybackStopEvent;
+import io.github.term4.scale.replay.Playback;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.shard.ShardTabList;
+import io.github.term4.scale.shard.ShardView;
+import io.github.term4.scale.storage.ShardFile;
+import io.github.term4.scale.storage.UserData;
 import io.github.term4.barnacle.Arena;
 import io.github.term4.grotto.Game;
 import io.github.term4.polyp.platform.SharedTeam;
 import io.github.term4.polyp.platform.compatibility.SpectatorHud;
 import io.github.term4.polyp.platform.compatibility.SpectatorMode;
-import io.github.term4.archipelago.ticking.ExecutionDomain;
+import io.github.term4.scale.ticking.ExecutionDomain;
 import io.github.term4.barnacle.marker.LimitMarker;
 import io.github.term4.barnacle.marker.Marker;
 import io.github.term4.barnacle.marker.PosMarker;
@@ -161,7 +161,7 @@ public final class Theaters {
         }
         if (!Parties.requireLeader(viewer)) return;
         // the read, the decode and a cold map load are all off the tick thread, and Replay.play relays into the
-        // stage's own live domain - which Archipelago refuses from another clock's thread
+        // stage's own live domain - which Scale refuses from another clock's thread
         Thread.ofVirtual().name("tennacle-replay-" + id.substring(0, 8)).start(() -> {
             byte[] loaded;
             try {

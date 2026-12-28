@@ -23,10 +23,10 @@ import tennacle.storage.MatchLog;
 import tennacle.boot.Mechanics;
 import tennacle.Msg;
 
-import io.github.term4.archipelago.shard.ShardManager;
+import io.github.term4.scale.shard.ShardManager;
 import io.github.term4.barnacle.Arena;
 import io.github.term4.canvas.tab.TabList;
-import io.github.term4.archipelago.shard.Shard;
+import io.github.term4.scale.shard.Shard;
 import io.github.term4.grotto.Game;
 import io.github.term4.polyp.world.MechanicsWorld;
 import io.github.term4.grotto.GameModule;
@@ -71,7 +71,7 @@ import java.util.function.Supplier;
 import java.util.concurrent.CompletableFuture;
 
 import tennacle.PlayerPrefs;
-import io.github.term4.archipelago.shard.ShardTabList;
+import io.github.term4.scale.shard.ShardTabList;
 import io.github.term4.polyp.platform.player.Wardrobe;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.instance.Instance;

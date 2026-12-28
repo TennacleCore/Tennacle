@@ -107,7 +107,7 @@ public final class PresetCommands {
     /** The first scope in the chain with anything in it - which is the one a key falls to unless a nearer scope sets it. */
     private static String answering(Polyp polyp, Player p, InstanceContainer lobby) {
         if (polyp.profiles().player(p) != null) return "you";
-        var shard = io.github.term4.archipelago.shard.Shard.of(p);
+        var shard = io.github.term4.scale.shard.Shard.of(p);
         if (shard != null && polyp.profiles().world(shard) != null) return "your game";
         if (p.getInstance() == lobby && polyp.profiles().instance(lobby) != null) return "lobby";
         return "global";

@@ -1,7 +1,7 @@
 package tennacle.lobby;
 
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.canvas.hologram.Hologram;
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.platform.fixes.FixToggleConfig;

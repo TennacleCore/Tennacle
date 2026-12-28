@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.replay;
+package io.github.term4.scale.replay;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.api.event.projectile.ProjectileLaunchEvent;
@@ -10,13 +10,13 @@ import io.github.term4.polyp.mechanics.projectile.types.Snowball;
 import io.github.term4.polyp.presets.vanilla18.Vanilla18;
 import io.github.term4.polyp.entity.DroppedItemEntity;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.replay.channel.Recorded;
-import io.github.term4.archipelago.replay.core.Channels;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.storage.EntityDescriptors;
-import io.github.term4.archipelago.storage.ShardFile;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.replay.channel.Recorded;
+import io.github.term4.scale.replay.core.Channels;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.storage.EntityDescriptors;
+import io.github.term4.scale.storage.ShardFile;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.kyori.adventure.nbt.BinaryTagTypes;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
@@ -76,8 +76,8 @@ class ReplayBridgeTest extends HeadlessServerTest {
 
     @Test
     void itemTwinWireStaysQuiet() throws Exception {
-        io.github.term4.archipelago.ticking.ExecutionDomain stageClock = io.github.term4.archipelago.ticking.ExecutionDomain.create();
-        io.github.term4.archipelago.ticking.ExecutionDomain theaterClock = io.github.term4.archipelago.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain stageClock = io.github.term4.scale.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain theaterClock = io.github.term4.scale.ticking.ExecutionDomain.create();
         Shard stage = new Shard(instance, stageClock);
         FakePlayer viewer = FakePlayer.connect(instance, new Pos(0.5, 66, 0.5), "WireViewer");
         Playback pb = null;
@@ -156,8 +156,8 @@ class ReplayBridgeTest extends HeadlessServerTest {
 
     @Test
     void revivedItemTwinsRideTheRecordedTrackSmoothly() {
-        io.github.term4.archipelago.ticking.ExecutionDomain stageClock = io.github.term4.archipelago.ticking.ExecutionDomain.create();
-        io.github.term4.archipelago.ticking.ExecutionDomain theaterClock = io.github.term4.archipelago.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain stageClock = io.github.term4.scale.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain theaterClock = io.github.term4.scale.ticking.ExecutionDomain.create();
         Shard stage = new Shard(instance, stageClock);
         FakePlayer dropper = FakePlayer.connect(instance, new Pos(0.5, 66, 0.5), "Dropper");
         Playback pb = null;
@@ -177,8 +177,8 @@ class ReplayBridgeTest extends HeadlessServerTest {
             // divergence stays inside the resync envelope, and the rest pin trues the final position
             Shard theater = new Shard(instance, theaterClock);
             Playback playback = pb = Replay.play(theater, file);
-            List<Recorded<io.github.term4.archipelago.replay.core.Channels.EntityMove>> track =
-                    pb.ops(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES);
+            List<Recorded<io.github.term4.scale.replay.core.Channels.EntityMove>> track =
+                    pb.ops(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES);
             List<Double> dists = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
             Runnable unhook = theater.onTick(t -> {
                 Entity twin = playback.entity(0);
@@ -236,7 +236,7 @@ class ReplayBridgeTest extends HeadlessServerTest {
         Shard scratch = new Shard(instance);
         CompoundBinaryTag ops = ShardFile.load(scratch, file).get(Replay.OPS);
         assertNotNull(ops);
-        var spawns = new io.github.term4.archipelago.replay.track.SpawnTrack()
+        var spawns = new io.github.term4.scale.replay.track.SpawnTrack()
                 .decode(ops.getCompound("channels").getCompound("replay:spawn").getByteArray("bin"));
         assertEquals(1, spawns.size());
         Channels.Spawn op = spawns.get(0).op();

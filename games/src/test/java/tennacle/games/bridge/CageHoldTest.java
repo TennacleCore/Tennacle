@@ -1,6 +1,6 @@
 package tennacle.games.bridge;
 
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.modules.combat.Freeze;
 import io.github.term4.grotto.Outcome;

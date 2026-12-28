@@ -2,7 +2,7 @@ package tennacle.games.beds;
 
 import tennacle.games.watch.Remote;
 
-import io.github.term4.archipelago.replay.Replay;
+import io.github.term4.scale.replay.Replay;
 import io.github.term4.canvas.screen.Items;
 import io.github.term4.canvas.theme.Theme;
 import io.github.term4.canvas.theme.Tint;

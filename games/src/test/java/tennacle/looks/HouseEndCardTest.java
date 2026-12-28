@@ -6,8 +6,8 @@ import tennacle.games.Ruleset;
 import tennacle.games.TestWiring;
 import tennacle.games.boxing.Boxing;
 
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.Outcome;
 import io.github.term4.grotto.modules.outcome.Score;

@@ -2,8 +2,8 @@ package tennacle.games.bridge;
 
 import tennacle.Msg;
 
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.kyori.adventure.nbt.BinaryTagTypes;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;

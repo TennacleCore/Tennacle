@@ -6,8 +6,8 @@ import tennacle.Msg;
 import tennacle.commands.AppCommand;
 import tennacle.commands.Commands;
 
-import io.github.term4.archipelago.replay.Playback;
-import io.github.term4.archipelago.replay.Replay;
+import io.github.term4.scale.replay.Playback;
+import io.github.term4.scale.replay.Replay;
 import io.github.term4.canvas.screen.ClickRule;
 import io.github.term4.canvas.screen.Items;
 import io.github.term4.canvas.screen.Screen;

@@ -1,8 +1,8 @@
 package tennacle.games.watch;
 
-import io.github.term4.archipelago.replay.Ghost;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.replay.Ghost;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.damage.DamageType;
 import net.minestom.server.network.packet.server.play.SoundEffectPacket;

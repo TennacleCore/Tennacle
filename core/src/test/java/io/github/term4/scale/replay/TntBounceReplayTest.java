@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.replay;
+package io.github.term4.scale.replay;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.explosion.ExplosionSystem;
@@ -7,10 +7,10 @@ import io.github.term4.polyp.presets.mmc18.Explosion;
 import io.github.term4.polyp.presets.mmc18.Tnt;
 import io.github.term4.polyp.entity.DroppedItemEntity;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.storage.EntityDescriptors;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.storage.EntityDescriptors;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.Pos;
@@ -187,8 +187,8 @@ class TntBounceReplayTest extends HeadlessServerTest {
             if (tnt != null) tnt.remove();
         }
 
-        io.github.term4.archipelago.ticking.ExecutionDomain domain =
-                io.github.term4.archipelago.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain domain =
+                io.github.term4.scale.ticking.ExecutionDomain.create();
         Shard theater = new Shard(instance, domain);
         Playback pb = Replay.play(theater, file);
         try {
@@ -233,8 +233,8 @@ class TntBounceReplayTest extends HeadlessServerTest {
             if (tnt != null) tnt.remove();
         }
 
-        io.github.term4.archipelago.ticking.ExecutionDomain domain =
-                io.github.term4.archipelago.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain domain =
+                io.github.term4.scale.ticking.ExecutionDomain.create();
         Shard theater = new Shard(instance, domain);
         Playback pb = Replay.play(theater, file);
         pb.rate(0.5);
@@ -444,8 +444,8 @@ class TntBounceReplayTest extends HeadlessServerTest {
             if (tnt != null) tnt.remove();
         }
 
-        io.github.term4.archipelago.ticking.ExecutionDomain domain =
-                io.github.term4.archipelago.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain domain =
+                io.github.term4.scale.ticking.ExecutionDomain.create();
         Shard theater = new Shard(instance, domain);
         Playback pb = Replay.play(theater, file);
         try {

@@ -1,6 +1,6 @@
 package tennacle.games;
 
-import io.github.term4.archipelago.shard.ShardTabList;
+import io.github.term4.scale.shard.ShardTabList;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.GameModule;
 import io.github.term4.grotto.modules.flow.Phases;

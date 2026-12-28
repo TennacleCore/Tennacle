@@ -12,7 +12,7 @@ import tennacle.dev.LagSimulator;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.blocking.catalog.VanillaBlocking;
-import io.github.term4.archipelago.shard.ShardTabList;
+import io.github.term4.scale.shard.ShardTabList;
 import io.github.term4.polyp.world.MechanicsWorld;
 import net.kyori.adventure.key.Key;
 import net.minestom.server.MinecraftServer;

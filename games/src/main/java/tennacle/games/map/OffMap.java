@@ -1,7 +1,7 @@
 package tennacle.games.map;
 
 import tennacle.games.stats.Haul;
-import io.github.term4.archipelago.shard.Shard;
+import io.github.term4.scale.shard.Shard;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.GameModule;
 import io.github.term4.grotto.state.Scope;

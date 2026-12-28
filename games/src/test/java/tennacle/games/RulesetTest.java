@@ -4,7 +4,7 @@ import io.github.term4.grotto.state.Scope;
 import io.github.term4.polyp.MechanicsKeys;
 import io.github.term4.polyp.MechanicsProfile;
 import org.junit.jupiter.api.Test;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.polyp.presets.Preset;
 
 import java.util.List;

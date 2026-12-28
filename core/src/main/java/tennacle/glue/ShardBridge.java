@@ -5,11 +5,11 @@ import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.platform.compatibility.CompatPlacement;
 import io.github.term4.polyp.platform.player.PlayerConfigApplier;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardWorlds;
-import io.github.term4.archipelago.event.ShardJoinEvent;
-import io.github.term4.archipelago.event.ShardLeaveEvent;
-import io.github.term4.archipelago.event.ShardTransferEvent;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardWorlds;
+import io.github.term4.scale.event.ShardJoinEvent;
+import io.github.term4.scale.event.ShardLeaveEvent;
+import io.github.term4.scale.event.ShardTransferEvent;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.event.Event;
 import net.minestom.server.event.EventNode;
@@ -17,7 +17,7 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.timer.TaskSchedule;
 
 /**
- * App glue between Archipelago and the mechanics stack. The world seam itself is first-party
+ * App glue between Scale and the mechanics stack. The world seam itself is first-party
  * ({@link ShardWorlds#install()}, a {@link Shard} IS a {@link MechanicsWorld}); what remains here is
  * app policy: BnS block behavior routing, break FX through the fx registry, and the player-platform
  * re-push on shard hops.
@@ -37,7 +37,7 @@ public final class ShardBridge {
         // door/gate/cake handlers read+write the clicker's shard, not the base map
         org.everbuild.blocksandstuff.blocks.util.InteractionWorlds.setResolver((player, instance) ->
                 player.getTag(MechanicsWorld.ENTITY_TAG) instanceof Shard s
-                        ? new io.github.term4.archipelago.shard.ShardBlockView(s) : null);
+                        ? new io.github.term4.scale.shard.ShardBlockView(s) : null);
         // gravity blocks fall as Polyp's 1.8 entity into the world behind the rule's view; a routed placement's own
         // rule reads a staging view, not the shard's
         org.everbuild.blocksandstuff.blocks.util.FallingBlocks.setHandler((getter, pos, block) -> {

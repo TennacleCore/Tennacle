@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.ticking;
+package io.github.term4.scale.ticking;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.damage.DamageSnapshot;
@@ -11,11 +11,11 @@ import io.github.term4.polyp.util.tick.TickPhase;
 import io.github.term4.polyp.util.tick.TickSystem;
 import io.github.term4.polyp.entity.DroppedItemEntity;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
-import io.github.term4.archipelago.testsupport.MechanicsBoot;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.MechanicsBoot;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;

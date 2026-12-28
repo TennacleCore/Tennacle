@@ -1,8 +1,8 @@
-package io.github.term4.archipelago.replay;
+package io.github.term4.scale.replay;
 
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Entity;
@@ -24,7 +24,7 @@ class PuppetTntWireTest extends HeadlessServerTest {
 
     @org.junit.jupiter.api.BeforeAll
     static void channels() {
-        io.github.term4.archipelago.replay.core.CoreChannels.register();
+        io.github.term4.scale.replay.core.CoreChannels.register();
     }
 
     private static void tick() {

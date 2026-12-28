@@ -8,8 +8,8 @@ description = "What every Tennacle module stands on: the libraries, the systems 
 dependencies {
     api("net.minestom:minestom:2026.12.17a-26.4.1")
     api("io.github.term4:polyp:0.3.1")
-    api("io.github.term4:archipelago:0.2.0")
-    api("io.github.term4:polyp-world:0.3.1") // the seam archipelago compiles against; the app provides it
+    api("io.github.term4:scale:0.2.0")
+    api("io.github.term4:polyp-world:0.3.1") // the seam scale compiles against; the app provides it
     api("io.github.term4:barnacle:0.2.0")
     api("io.github.term4:grotto:0.1.0")
     api("io.github.term4:bloom:0.1.0")

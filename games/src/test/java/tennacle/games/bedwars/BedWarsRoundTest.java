@@ -10,9 +10,9 @@ import tennacle.games.TestWiring;
 import tennacle.games.beds.Beds;
 import tennacle.games.lives.Lives;
 
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.barnacle.Arena;
 import io.github.term4.barnacle.marker.DataMarker;
 import io.github.term4.barnacle.marker.LimitMarker;
@@ -587,7 +587,7 @@ class BedWarsRoundTest extends HeadlessServerTest {
         game.state().set(Scope.GAME, Countdown.FROM, 1);
         FakePlayer a = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "BwLadderA");
         FakePlayer b = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "BwLadderB");
-        net.minestom.server.event.EventNode<net.minestom.server.event.Event> routing = io.github.term4.archipelago.shard.Shard.blockRouting();
+        net.minestom.server.event.EventNode<net.minestom.server.event.Event> routing = io.github.term4.scale.shard.Shard.blockRouting();
         MinecraftServer.getGlobalEventHandler().addChild(routing); // the packet path, as the server boots it
         try {
             a.player.setInstance(game.instance(), ROOM).join();
@@ -638,7 +638,7 @@ class BedWarsRoundTest extends HeadlessServerTest {
         game.state().set(Scope.GAME, Countdown.FROM, 1);
         FakePlayer a = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "BwSandA");
         FakePlayer b = FakePlayer.connect(instance, new Pos(0.5, 65, 0.5), "BwSandB");
-        net.minestom.server.event.EventNode<net.minestom.server.event.Event> routing = io.github.term4.archipelago.shard.Shard.blockRouting();
+        net.minestom.server.event.EventNode<net.minestom.server.event.Event> routing = io.github.term4.scale.shard.Shard.blockRouting();
         MinecraftServer.getGlobalEventHandler().addChild(routing); // the packet path, as the server boots it
         try {
             a.player.setInstance(game.instance(), ROOM).join();

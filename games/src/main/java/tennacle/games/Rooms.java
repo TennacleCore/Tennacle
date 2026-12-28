@@ -12,7 +12,7 @@ import tennacle.looks.Look;
 import io.github.term4.canvas.tab.TabList;
 import net.kyori.adventure.text.Component;
 
-import io.github.term4.archipelago.shard.Shard;
+import io.github.term4.scale.shard.Shard;
 import io.github.term4.canvas.chat.Chat;
 import io.github.term4.grotto.Game;
 import net.minestom.server.MinecraftServer;

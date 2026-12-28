@@ -1,8 +1,8 @@
 package tennacle.moderation;
 
-import io.github.term4.archipelago.shard.ShardTabList;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.ShardTabList;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.vault.MemoryVault;
 import io.github.term4.polyp.world.WorldPolicy;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;

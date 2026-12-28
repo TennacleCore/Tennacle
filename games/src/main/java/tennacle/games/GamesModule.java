@@ -1,7 +1,7 @@
 package tennacle.games;
 
 import tennacle.looks.Palette;
-import io.github.term4.archipelago.shard.ShardManager;
+import io.github.term4.scale.shard.ShardManager;
 import io.github.term4.canvas.screen.Screens;
 import io.github.term4.grotto.vault.Vault;
 import net.minestom.server.coordinate.Pos;

@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.testsupport;
+package io.github.term4.scale.testsupport;
 
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
@@ -24,8 +24,8 @@ public abstract class HeadlessServerTest {
 
     @BeforeAll
     static void boot() throws IOException {
-        if (System.getProperty("archipelago.crash-dir") == null) { // fail-stop tests write crash reports
-            System.setProperty("archipelago.crash-dir", Files.createTempDirectory("archipelago-crash-test").toString());
+        if (System.getProperty("scale.crash-dir") == null) { // fail-stop tests write crash reports
+            System.setProperty("scale.crash-dir", Files.createTempDirectory("scale-crash-test").toString());
         }
         if (instance != null) return;
         MinecraftServer.init();

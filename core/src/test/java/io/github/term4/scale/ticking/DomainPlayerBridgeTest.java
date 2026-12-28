@@ -1,14 +1,14 @@
-package io.github.term4.archipelago.ticking;
+package io.github.term4.scale.ticking;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.platform.player.PolypPlayer;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.polyp.world.MechanicsWorld;
 import net.minestom.server.MinecraftServer;
-import io.github.term4.archipelago.event.ticking.DomainTickEvent;
+import io.github.term4.scale.event.ticking.DomainTickEvent;
 import net.minestom.server.event.EventNode;
 import net.minestom.server.event.Event;
 import net.minestom.server.property.ServerProperties;

@@ -1,7 +1,7 @@
-package io.github.term4.archipelago.shard;
+package io.github.term4.scale.shard;
 
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
-import io.github.term4.archipelago.testsupport.MechanicsBoot;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.MechanicsBoot;
 import io.github.term4.polyp.world.MechanicsWorld;
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.entity.PrimedTnt;

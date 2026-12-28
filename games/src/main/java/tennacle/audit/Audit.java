@@ -9,8 +9,8 @@ import tennacle.games.watch.Replays;
 import tennacle.games.watch.Spectators;
 import tennacle.games.Mode;
 
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardManager;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardManager;
 import io.github.term4.bloom.Bloom;
 import io.github.term4.bloom.mapmaking.Session;
 import io.github.term4.canvas.Canvas;

@@ -1,12 +1,12 @@
 package tennacle.games.watch;
 
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.replay.channel.Recordable;
-import io.github.term4.archipelago.replay.channel.Recorded;
-import io.github.term4.archipelago.replay.core.Channels;
-import io.github.term4.archipelago.storage.ShardFile;
-import io.github.term4.archipelago.storage.UserData;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.replay.channel.Recordable;
+import io.github.term4.scale.replay.channel.Recorded;
+import io.github.term4.scale.replay.core.Channels;
+import io.github.term4.scale.storage.ShardFile;
+import io.github.term4.scale.storage.UserData;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.BinaryTagTypes;
 import net.kyori.adventure.nbt.ByteArrayBinaryTag;

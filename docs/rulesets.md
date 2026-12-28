@@ -167,8 +167,8 @@ server can express to whatever someone predeclared.
     every primitive in such a vocabulary is itself a premade option - the exact thing being avoided.
   Bridge's whole mechanical identity is now seven paths, one of which names a behaviour.
 - The world RELATION that `tree` walks lives on `MechanicsWorld` (`parent`/`children`/`family`) in the
-  shared polyp-world module - not in Archipelago. Shard's existing accessors already satisfy it, so the
-  tree audience works with zero Archipelago-side fx code, which is the point of the shared seam.
+  shared polyp-world module - not in Scale. Shard's existing accessors already satisfy it, so the
+  tree audience works with zero Scale-side fx code, which is the point of the shared seam.
 - `FieldFns` gives behaviour types a data grammar of named FACTORIES WITH ARGUMENTS -
   `explosion/damageModel = flat(3.5)`, `fx/polyp:pearl_teleport = to(at-listener(watchers),
   sound(entity.player.teleport, player, 1, 1))` - nested calls included. Registering a factory extends the vocabulary for that type everywhere; arguments cover

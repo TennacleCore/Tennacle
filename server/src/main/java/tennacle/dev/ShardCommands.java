@@ -7,19 +7,19 @@ import io.github.term4.grotto.Game;
 import tennacle.Msg;
 import tennacle.dev.DemoLights;
 
-import io.github.term4.archipelago.Storage;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.shard.ShardTabList;
-import io.github.term4.archipelago.shard.ShardView;
-import io.github.term4.archipelago.storage.DataKey;
-import io.github.term4.archipelago.storage.EntityDescriptors;
-import io.github.term4.archipelago.storage.ShardFile;
-import io.github.term4.archipelago.storage.UserData;
-import io.github.term4.archipelago.storage.polar.PolarShardCodec;
-import io.github.term4.archipelago.ticking.ExecutionDomain;
+import io.github.term4.scale.Storage;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.shard.ShardTabList;
+import io.github.term4.scale.shard.ShardView;
+import io.github.term4.scale.storage.DataKey;
+import io.github.term4.scale.storage.EntityDescriptors;
+import io.github.term4.scale.storage.ShardFile;
+import io.github.term4.scale.storage.UserData;
+import io.github.term4.scale.storage.polar.PolarShardCodec;
+import io.github.term4.scale.ticking.ExecutionDomain;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.WorldCommands;
+import io.github.term4.scale.shard.WorldCommands;
 import tennacle.access.Access;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
@@ -126,7 +126,7 @@ public final class ShardCommands {
             String n = ctx.get(forkName);
             if (shards.byName(n) != null) { Msg.err(sender, "shard", Msg.v(n), " already exists"); return; }
             offClock(() -> {
-                shards.fork(g, n, Shard::copyEntity); // diff + sky + entities (mechanics stamps + archipelago's default cloner)
+                shards.fork(g, n, Shard::copyEntity); // diff + sky + entities (mechanics stamps + scale's default cloner)
                 Msg.shard(sender, "forked ", Msg.v(ctx.get(name)), " -> ", Msg.v(n), " - ", Msg.run("/shard join " + n));
             });
         }, fork, name, forkName);

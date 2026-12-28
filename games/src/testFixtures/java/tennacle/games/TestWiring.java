@@ -8,8 +8,8 @@ import tennacle.looks.GameSounds;
 import tennacle.looks.TabStats;
 import tennacle.games.sumo.Sumo;
 
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.testsupport.MechanicsBoot;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.testsupport.MechanicsBoot;
 import io.github.term4.polyp.platform.player.PacketDelay;
 import io.github.term4.polyp.platform.player.PolypPlayer;
 import net.minestom.server.coordinate.Pos;
@@ -44,8 +44,8 @@ public final class TestWiring {
         tennacle.boot.Mechanics.fluids = io.github.term4.polyp.mechanics.fluids.FluidSystem.install(
                 tennacle.boot.Mechanics.polyp, io.github.term4.polyp.presets.vanilla18.Fluids.config());
         tennacle.boot.Mechanics.attribution();
-        io.github.term4.archipelago.shard.ShardTabList.install(); // the server's tab list: spawn/entry order is tested
-        io.github.term4.polyp.platform.player.PlayerNames.visible(io.github.term4.archipelago.shard.ShardTabList::listed);
+        io.github.term4.scale.shard.ShardTabList.install(); // the server's tab list: spawn/entry order is tested
+        io.github.term4.polyp.platform.player.PlayerNames.visible(io.github.term4.scale.shard.ShardTabList::listed);
         ShardManager shards = new ShardManager();
         Matches.install(lobby, new Pos(0.5, 65, 0.5), shards);
         tennacle.audit.Audit.install(shards);

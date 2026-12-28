@@ -1,11 +1,11 @@
 package tennacle.games.trial;
 
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.polyp.MechanicsKeys;
 import io.github.term4.polyp.MechanicsProfile;
 import io.github.term4.polyp.platform.player.PacketDelay;
 import io.github.term4.polyp.presets.Preset;
-import io.github.term4.archipelago.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.FakePlayer;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.Outcome;
 import io.github.term4.grotto.event.GameLaunchEvent;

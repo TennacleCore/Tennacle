@@ -4,12 +4,12 @@ import tennacle.api.ApiCommand;
 import tennacle.games.trial.DelayTrial;
 import tennacle.storage.FileVoteStore;
 import tennacle.lobby.menus.MainMenu;
-import io.github.term4.archipelago.Storage;
-import io.github.term4.archipelago.Viewers;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.shard.ShardTabList;
-import io.github.term4.archipelago.ticking.ExecutionDomain;
+import io.github.term4.scale.Storage;
+import io.github.term4.scale.Viewers;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.shard.ShardTabList;
+import io.github.term4.scale.ticking.ExecutionDomain;
 import io.github.term4.bloom.Bloom;
 import io.github.term4.bloom.mapmaking.Session;
 import io.github.term4.canvas.Canvas;
@@ -72,7 +72,7 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.stream.Collectors;
 
 /**
- * The games server: the party, games and lobby modules over Grotto + Polyp + Archipelago, installed in that order.
+ * The games server: the party, games and lobby modules over Grotto + Polyp + Scale, installed in that order.
  * Boot only - the pieces live in {@link Mechanics} (systems + bridges), {@link SocialModule}, {@link GamesModule},
  * {@link LobbyModule} and the staff tools ({@link DevCommands} and the rest), always registered behind their
  * permission nodes. {@code tennacle.dev-commands} hands every player those nodes: on a loopback bind by default.
@@ -265,7 +265,7 @@ public final class TestServer {
         // each library reads a viewer's protocol itself and decides what an unknown one means: modern by
         // default, since guessing legacy sends a modern client 1.8 wire tricks it draws literally
         Bloom.viewerProtocol(p -> Mechanics.polyp.clientInfo().getProtocol(p));
-        Viewers.protocol(p -> Mechanics.polyp.clientInfo().getProtocol(p)); // archipelago's tab list and replays
+        Viewers.protocol(p -> Mechanics.polyp.clientInfo().getProtocol(p)); // scale's tab list and replays
         Canvas.viewerProtocol(p -> Mechanics.polyp.clientInfo().getProtocol(p));
         // a name completes where the viewer's tab lists it - the same scope on a 1.8 client as a modern one
         PlayerNames.visible(ShardTabList::listed);

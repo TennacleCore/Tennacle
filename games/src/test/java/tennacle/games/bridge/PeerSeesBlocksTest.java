@@ -1,7 +1,7 @@
 package tennacle.games.bridge;
 
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.Game;
 import io.github.term4.grotto.Outcome;
 import net.minestom.server.coordinate.BlockVec;
@@ -70,7 +70,7 @@ class PeerSeesBlocksTest extends HeadlessServerTest {
         }
     }
 
-    // Archipelago's BlockWire lives in its test sources, which this module cannot see
+    // Scale's BlockWire lives in its test sources, which this module cannot see
     private static Map<Point, Integer> statesSentTo(FakePlayer player) {
         Map<Point, Integer> out = new LinkedHashMap<>();
         for (var packet : player.sent) {

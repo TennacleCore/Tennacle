@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.replay;
+package io.github.term4.scale.replay;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.explosion.ExplosionSystem;
@@ -10,10 +10,10 @@ import io.github.term4.polyp.entity.PrimedTnt;
 import io.github.term4.polyp.presets.mmc18.Explosion;
 import io.github.term4.polyp.entity.DroppedItemEntity;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.storage.EntityDescriptors;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.storage.EntityDescriptors;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.Pos;
@@ -312,16 +312,16 @@ class ResyncPathWireTest extends HeadlessServerTest {
         try {
             game.spawn(ball, new Pos(300.5, 70, 300.5)).join();
             tick(); // sighting -> spawn op
-            rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                    new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, 300.5, 70, 302.0, 0, 0));
+            rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                    new io.github.term4.scale.replay.core.Channels.EntityMove(0, 300.5, 70, 302.0, 0, 0));
             tick();
             tick(); // the hole: two silent recorded ticks
             tick();
-            rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                    new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, 300.5, 70, 306.5, 0, 0));
+            rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                    new io.github.term4.scale.replay.core.Channels.EntityMove(0, 300.5, 70, 306.5, 0, 0));
             tick();
-            rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                    new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, 300.5, 70, 308.0, 0, 0));
+            rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                    new io.github.term4.scale.replay.core.Channels.EntityMove(0, 300.5, 70, 308.0, 0, 0));
             tick();
         } finally {
             file = rec.stop();
@@ -397,14 +397,14 @@ class ResyncPathWireTest extends HeadlessServerTest {
             try {
                 game.spawn(ball, new Pos(x, 70, 300.5)).join();
                 tick(); // sighting -> spawn op
-                rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                        new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, x, 70, 302.0, 0, 0));
+                rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                        new io.github.term4.scale.replay.core.Channels.EntityMove(0, x, 70, 302.0, 0, 0));
                 tick();
                 tick(); // the hole: two silent recorded ticks
                 tick();
                 for (int i = 1; i <= 3; i++) {
-                    rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                            new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, x, 70, 304.5 + 1.5 * i, 0, 0));
+                    rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                            new io.github.term4.scale.replay.core.Channels.EntityMove(0, x, 70, 304.5 + 1.5 * i, 0, 0));
                     tick();
                 }
             } finally {
@@ -595,8 +595,8 @@ class ResyncPathWireTest extends HeadlessServerTest {
      *  float in pools) - this deep column must float it, proving the cross-clock shard-water routing. */
     @Test
     void bobberFloatsOnShardWaterInProdShape() {
-        io.github.term4.archipelago.ticking.ExecutionDomain clock =
-                io.github.term4.archipelago.ticking.ExecutionDomain.create();
+        io.github.term4.scale.ticking.ExecutionDomain clock =
+                io.github.term4.scale.ticking.ExecutionDomain.create();
         Shard game = new Shard(instance, clock);
         FakePlayer angler = FakePlayer.connect(instance, new Pos(540.5, 66, 490.5, 0, 0), "ProdAngler");
         angler.player.setItemInMainHand(net.minestom.server.item.ItemStack.of(net.minestom.server.item.Material.FISHING_ROD));

@@ -1,6 +1,6 @@
 package tennacle.server;
 
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.minestom.server.event.EventDispatcher;
 import net.minestom.server.event.server.ServerTickMonitorEvent;
 import net.minestom.server.monitoring.TickMonitor;

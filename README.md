@@ -19,7 +19,7 @@ under its own deadline: up to 100 s in all, logged as the stop begins. Give the 
 than that (`TimeoutStopSec=120` under systemd, `stop_grace_period: 120s` under Compose). Docker's 10 s default
 kills it before the replays land.
 
-Builds against the sibling `../Polyp`, `../Archipelago`, `../Barnacle`, `../Grotto`, `../Bloom`, `../Canvas`
+Builds against the sibling `../Polyp`, `../Scale`, `../Barnacle`, `../Grotto`, `../Bloom`, `../Canvas`
 and `../schem` checkouts when present (live sources, no publish step); otherwise resolves the
 published/mavenLocal artifacts. `blocksandstuff-blocks` is a local fork and always comes from mavenLocal.
 

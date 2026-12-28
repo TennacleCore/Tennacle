@@ -8,9 +8,9 @@ import tennacle.games.Match;
 import tennacle.games.Matches;
 import tennacle.games.Mode;
 
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.barnacle.Arena;
 import io.github.term4.barnacle.marker.LimitMarker;
 import io.github.term4.barnacle.marker.PosMarker;

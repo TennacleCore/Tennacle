@@ -6,7 +6,7 @@ import io.github.term4.grotto.GameType;
 import io.github.term4.grotto.state.StateKey;
 import io.github.term4.polyp.MechanicsProfile;
 import net.kyori.adventure.text.Component;
-import io.github.term4.archipelago.replay.Replay;
+import io.github.term4.scale.replay.Replay;
 import io.github.term4.canvas.theme.Theme;
 import net.minestom.server.item.ItemStack;
 import org.jetbrains.annotations.NotNull;

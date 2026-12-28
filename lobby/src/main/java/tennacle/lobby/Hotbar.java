@@ -1,6 +1,6 @@
 package tennacle.lobby;
 
-import io.github.term4.archipelago.shard.ShardView;
+import io.github.term4.scale.shard.ShardView;
 import io.github.term4.canvas.Canvas;
 import io.github.term4.canvas.screen.Items;
 import io.github.term4.canvas.theme.Theme;

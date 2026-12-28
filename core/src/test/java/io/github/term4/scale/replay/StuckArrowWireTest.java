@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.replay;
+package io.github.term4.scale.replay;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.projectile.ProjectileSnapshot;
@@ -8,10 +8,10 @@ import io.github.term4.polyp.mechanics.projectile.types.Arrow;
 import io.github.term4.polyp.presets.vanilla18.Vanilla18;
 import io.github.term4.polyp.entity.DroppedItemEntity;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.storage.EntityDescriptors;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.storage.EntityDescriptors;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Entity;

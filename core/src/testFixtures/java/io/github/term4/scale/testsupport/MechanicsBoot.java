@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.testsupport;
+package io.github.term4.scale.testsupport;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.vri.VriConfig;

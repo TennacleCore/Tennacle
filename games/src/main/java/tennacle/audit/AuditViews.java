@@ -2,7 +2,7 @@ package tennacle.audit;
 
 import tennacle.Msg;
 
-import io.github.term4.archipelago.shard.Shard;
+import io.github.term4.scale.shard.Shard;
 import io.github.term4.canvas.screen.ClickRule;
 import io.github.term4.canvas.screen.Items;
 import io.github.term4.canvas.screen.Screen;

@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.replay;
+package io.github.term4.scale.replay;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.mechanics.projectile.ProjectileSnapshot;
@@ -8,10 +8,10 @@ import io.github.term4.polyp.mechanics.projectile.types.Snowball;
 import io.github.term4.polyp.presets.vanilla18.Vanilla18;
 import io.github.term4.polyp.entity.DroppedItemEntity;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.storage.EntityDescriptors;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.storage.EntityDescriptors;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Entity;
@@ -355,19 +355,19 @@ class SlowMoWireTest extends HeadlessServerTest {
             double z = 88.5;
             for (int i = 1; i <= 2; i++) {
                 z += 1.5;
-                rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                        new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, 8.5, 70, z, 0, 0));
+                rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                        new io.github.term4.scale.replay.core.Channels.EntityMove(0, 8.5, 70, z, 0, 0));
                 tick();
             }
             tick();
             tick(); // the hole: two silent recorded ticks mid-flight
             z += 4.5;
-            rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                    new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, 8.5, 70, z, 0, 0));
+            rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                    new io.github.term4.scale.replay.core.Channels.EntityMove(0, 8.5, 70, z, 0, 0));
             tick();
             z += 1.5;
-            rec.emit(io.github.term4.archipelago.replay.core.Channels.ENTITY_MOVES,
-                    new io.github.term4.archipelago.replay.core.Channels.EntityMove(0, 8.5, 70, z, 0, 0));
+            rec.emit(io.github.term4.scale.replay.core.Channels.ENTITY_MOVES,
+                    new io.github.term4.scale.replay.core.Channels.EntityMove(0, 8.5, 70, z, 0, 0));
             tick();
             rec.remove(ball, new Pos(8.5, 70, z), "");
             tick();

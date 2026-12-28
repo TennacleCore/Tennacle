@@ -4,7 +4,7 @@ build/
 *.iml
 shard-saves/
 replays/
-archipelago-crashes/
+scale-crashes/
 logs/
 data/
 tennacle.properties

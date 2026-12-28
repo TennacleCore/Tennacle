@@ -1,6 +1,6 @@
 package tennacle.lobby;
 
-import io.github.term4.archipelago.shard.ShardTabList;
+import io.github.term4.scale.shard.ShardTabList;
 import io.github.term4.grotto.event.SeatChangeEvent;
 import io.github.term4.polyp.platform.player.Wardrobe;
 import net.minestom.server.MinecraftServer;

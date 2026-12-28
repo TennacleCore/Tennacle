@@ -1,7 +1,7 @@
 package tennacle.dev;
 
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardLighting;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardLighting;
 import net.minestom.server.coordinate.CoordConversion;
 import net.minestom.server.entity.Player;
 import net.minestom.server.network.packet.server.SendablePacket;

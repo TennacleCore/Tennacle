@@ -9,16 +9,16 @@ import tennacle.games.Mode;
 import tennacle.Msg;
 import tennacle.games.Match;
 
-import io.github.term4.archipelago.replay.Playback;
-import io.github.term4.archipelago.replay.Recording;
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.replay.channel.Applier;
-import io.github.term4.archipelago.replay.channel.Dispatcher;
-import io.github.term4.archipelago.replay.channel.Recordable;
-import io.github.term4.archipelago.replay.channel.Recorded;
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.storage.DataKey;
-import io.github.term4.archipelago.storage.UserData;
+import io.github.term4.scale.replay.Playback;
+import io.github.term4.scale.replay.Recording;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.replay.channel.Applier;
+import io.github.term4.scale.replay.channel.Dispatcher;
+import io.github.term4.scale.replay.channel.Recordable;
+import io.github.term4.scale.replay.channel.Recorded;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.storage.DataKey;
+import io.github.term4.scale.storage.UserData;
 import io.github.term4.canvas.board.Boards;
 import io.github.term4.canvas.presets.Versus;
 import io.github.term4.canvas.theme.Titles;
@@ -238,7 +238,7 @@ public final class Replays {
     }
 
     /** What the running recording has bookmarked so far; empty where nothing is recording it. */
-    public static @NotNull java.util.List<io.github.term4.archipelago.replay.Replay.Bookmark> marksOf(@NotNull Game game) {
+    public static @NotNull java.util.List<io.github.term4.scale.replay.Replay.Bookmark> marksOf(@NotNull Game game) {
         Recording recording = live.get(game.id());
         return recording == null ? java.util.List.of() : recording.bookmarks();
     }

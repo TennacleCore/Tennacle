@@ -9,9 +9,9 @@ import tennacle.games.watch.Spectators;
 import tennacle.games.Mode;
 import tennacle.games.TestWiring;
 
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.barnacle.Arena;
 import io.github.term4.barnacle.marker.LimitMarker;
 import io.github.term4.barnacle.marker.PosMarker;
@@ -361,7 +361,7 @@ class BedFightRoundTest extends HeadlessServerTest {
             assertNotNull(respawns);
             respawns.queue(red.player);
             assertEquals(net.kyori.adventure.text.format.NamedTextColor.GRAY, color(red.player), "grayed while down");
-            assertTrue(io.github.term4.archipelago.shard.ShardTabList.listed(blue.player, red.player),
+            assertTrue(io.github.term4.scale.shard.ShardTabList.listed(blue.player, red.player),
                     "and the enemy still lists them");
 
             tickUntil(game, "the respawn lands", () -> !respawns.isDead(red.player));
@@ -658,7 +658,7 @@ class BedFightRoundTest extends HeadlessServerTest {
 
             watcher.sent.clear();
             Spectators.enter(game, watcher.player, red.player);
-            tickUntil(game, "the view lands", () -> io.github.term4.archipelago.shard.ShardView.of(watcher.player)
+            tickUntil(game, "the view lands", () -> io.github.term4.scale.shard.ShardView.of(watcher.player)
                     .blocks() == game.shard());
 
             List<net.minestom.server.network.packet.server.play.UpdateScorePacket> scores =

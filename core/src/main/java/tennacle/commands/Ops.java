@@ -1,8 +1,8 @@
 package tennacle.commands;
 
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardManager;
-import io.github.term4.archipelago.ticking.ExecutionDomain;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardManager;
+import io.github.term4.scale.ticking.ExecutionDomain;
 
 /** Shared command plumbing. */
 public final class Ops {

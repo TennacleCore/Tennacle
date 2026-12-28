@@ -1,4 +1,4 @@
-package io.github.term4.archipelago.shard;
+package io.github.term4.scale.shard;
 
 import io.github.term4.polyp.Polyp;
 import io.github.term4.polyp.api.event.explosion.ExplosionEvent;
@@ -6,10 +6,10 @@ import io.github.term4.polyp.mechanics.explosion.ExplosionSystem;
 import io.github.term4.polyp.presets.vanilla18.Explosion;
 import io.github.term4.polyp.entity.DroppedItemEntity;
 import io.github.term4.polyp.world.MechanicsWorld;
-import io.github.term4.archipelago.storage.EntityDescriptors;
-import io.github.term4.archipelago.storage.polar.PolarShardCodec;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
-import io.github.term4.archipelago.testsupport.MechanicsBoot;
+import io.github.term4.scale.storage.EntityDescriptors;
+import io.github.term4.scale.storage.polar.PolarShardCodec;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
+import io.github.term4.scale.testsupport.MechanicsBoot;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** The mechanics<->Archipelago glue end to end: bindings resolve through the adapter and gameplay scopes to the shard. */
+/** The mechanics<->Scale glue end to end: bindings resolve through the adapter and gameplay scopes to the shard. */
 class ShardBridgeTest extends HeadlessServerTest {
 
     private static Polyp polyp;

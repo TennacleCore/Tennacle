@@ -1,16 +1,16 @@
 package tennacle.games.watch;
 
-import io.github.term4.archipelago.replay.Ghost;
-import io.github.term4.archipelago.replay.Playback;
-import io.github.term4.archipelago.replay.Recording;
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.Viewers;
-import io.github.term4.archipelago.replay.core.CoreChannels;
-import io.github.term4.archipelago.replay.core.StateChannels;
-import io.github.term4.archipelago.shard.Shard;
-import io.github.term4.archipelago.shard.ShardTabList;
-import io.github.term4.archipelago.testsupport.FakePlayer;
-import io.github.term4.archipelago.testsupport.HeadlessServerTest;
+import io.github.term4.scale.replay.Ghost;
+import io.github.term4.scale.replay.Playback;
+import io.github.term4.scale.replay.Recording;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.Viewers;
+import io.github.term4.scale.replay.core.CoreChannels;
+import io.github.term4.scale.replay.core.StateChannels;
+import io.github.term4.scale.shard.Shard;
+import io.github.term4.scale.shard.ShardTabList;
+import io.github.term4.scale.testsupport.FakePlayer;
+import io.github.term4.scale.testsupport.HeadlessServerTest;
 import io.github.term4.grotto.modules.view.HealthDisplay;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.minestom.server.MinecraftServer;

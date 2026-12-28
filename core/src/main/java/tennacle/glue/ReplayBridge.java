@@ -5,12 +5,12 @@ import io.github.term4.polyp.api.event.projectile.ProjectileHitEvent;
 import io.github.term4.polyp.api.event.projectile.ProjectileLaunchEvent;
 import io.github.term4.polyp.mechanics.projectile.entities.ProjectileEntity;
 import io.github.term4.polyp.util.Directions;
-import io.github.term4.archipelago.replay.Recording;
-import io.github.term4.archipelago.replay.Replay;
-import io.github.term4.archipelago.replay.channel.EventDispatcher;
-import io.github.term4.archipelago.replay.core.ContainerChannels;
-import io.github.term4.archipelago.replay.core.CoreChannels;
-import io.github.term4.archipelago.shard.Shard;
+import io.github.term4.scale.replay.Recording;
+import io.github.term4.scale.replay.Replay;
+import io.github.term4.scale.replay.channel.EventDispatcher;
+import io.github.term4.scale.replay.core.ContainerChannels;
+import io.github.term4.scale.replay.core.CoreChannels;
+import io.github.term4.scale.shard.Shard;
 import io.github.term4.polyp.api.event.container.ContainerChangeEvent;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.coordinate.Point;
@@ -23,7 +23,7 @@ import net.minestom.server.event.EventNode;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Template glue between Polyp and archipelago-replay - everything mechanics-flavored a replay needs,
+ * Template glue between Polyp and scale-replay - everything mechanics-flavored a replay needs,
  * contributed purely via {@link Replay} registration (an application using both libraries copies this class).
  * Playback is puppet-only; the save/load revivers ({@code polyp:item}/{@code polyp:projectile}) are registered
  * separately for shard saves.

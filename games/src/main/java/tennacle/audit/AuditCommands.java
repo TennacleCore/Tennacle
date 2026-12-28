@@ -4,7 +4,7 @@ import tennacle.Msg;
 import tennacle.audit.Audit;
 import tennacle.audit.AuditViews;
 
-import io.github.term4.archipelago.shard.Shard;
+import io.github.term4.scale.shard.Shard;
 import io.github.term4.polyp.platform.player.PlayerNames;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.CommandSender;
